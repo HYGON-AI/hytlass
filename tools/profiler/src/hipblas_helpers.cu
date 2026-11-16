@@ -103,7 +103,7 @@ bool get_hipblas_transpose_operation(
 }
 
 /// Maps a HYTLASS numeric type to a hipBLAS data type enumeration
-bool get_hipblas_datatype(hipblasDatatype_t &data_type, library::NumericTypeID element_type) {
+bool get_hipblas_datatype(hipDataType &data_type, library::NumericTypeID element_type) {
   switch (element_type) {
   case library::NumericTypeID::kFE4M3:
     // TODO: support fp8
@@ -116,36 +116,36 @@ bool get_hipblas_datatype(hipblasDatatype_t &data_type, library::NumericTypeID e
     break;
 
   case library::NumericTypeID::kF16:
-    data_type = HIPBLAS_R_16F;
+    data_type = HIP_R_16F;
     return true;
     
   case library::NumericTypeID::kBF16:
-    data_type = HIPBLAS_R_16B;
+    data_type = HIP_R_16BF;
     return true;
   
   case library::NumericTypeID::kTF32: 
     break;
   
   case library::NumericTypeID::kF32:
-    data_type = HIPBLAS_R_32F;
+    data_type = HIP_R_32F;
     return true;
     
   case library::NumericTypeID::kF64: 
-    data_type = HIPBLAS_R_64F;
+    data_type = HIP_R_64F;
     return true;
   
   case library::NumericTypeID::kS4: 
     break;
   
   case library::NumericTypeID::kS8: 
-    data_type = HIPBLAS_R_8I;
+    data_type = HIP_R_8I;
     return true;
     
   case library::NumericTypeID::kS16: 
     break;
  
   case library::NumericTypeID::kS32: 
-    data_type = HIPBLAS_R_32I;
+    data_type = HIP_R_32I;
     return true;
     
   case library::NumericTypeID::kS64: 
@@ -155,14 +155,14 @@ bool get_hipblas_datatype(hipblasDatatype_t &data_type, library::NumericTypeID e
     break;
   
   case library::NumericTypeID::kU8: 
-    data_type = HIPBLAS_R_8U;
+    data_type = HIP_R_8U;
     return true;
     
   case library::NumericTypeID::kU16: 
     break;
     
   case library::NumericTypeID::kU32: 
-    data_type = HIPBLAS_R_32U;
+    data_type = HIP_R_32U;
     return true;
     
   case library::NumericTypeID::kU64: 
@@ -172,11 +172,11 @@ bool get_hipblas_datatype(hipblasDatatype_t &data_type, library::NumericTypeID e
     break;
 
   case library::NumericTypeID::kCF32:
-    data_type = HIPBLAS_C_32F;
+    data_type = HIP_C_32F;
     return true;
 
   case library::NumericTypeID::kCF64:
-    data_type = HIPBLAS_C_64F;
+    data_type = HIP_C_64F;
     return true;
   
   case library::NumericTypeID::kInvalid:
@@ -279,6 +279,29 @@ Status hipblas_satisfies(library::GemmDescription const &desc) {
 
 namespace detail {
 
+/// Maps the accumulator element type to the hipBLAS V2 compute precision.
+static bool get_hipblas_compute_type(
+  hipblasComputeType_t &compute_type, library::NumericTypeID element_type) {
+  switch (element_type) {
+  case library::NumericTypeID::kF16:
+    compute_type = HIPBLAS_COMPUTE_16F;
+    return true;
+  case library::NumericTypeID::kF32:
+  case library::NumericTypeID::kCF32:
+    compute_type = HIPBLAS_COMPUTE_32F;
+    return true;
+  case library::NumericTypeID::kF64:
+  case library::NumericTypeID::kCF64:
+    compute_type = HIPBLAS_COMPUTE_64F;
+    return true;
+  case library::NumericTypeID::kS32:
+    compute_type = HIPBLAS_COMPUTE_32I;
+    return true;
+  default:
+    return false;
+  }
+}
+
 hipblasGemmExDispatcher::hipblasGemmExDispatcher(
   library::GemmDescription const &op_desc,
   library::GemmUniversalConfiguration configuration_,
@@ -295,7 +318,7 @@ hipblasGemmExDispatcher::hipblasGemmExDispatcher(
   good = (good && get_hipblas_datatype(data_type_B, op_desc.B.element));
   good = (good && get_hipblas_datatype(data_type_C, op_desc.C.element));
 
-  good = (good && get_hipblas_datatype(
+  good = (good && get_hipblas_compute_type(
     compute_data_type,
     op_desc.tile_description.math_instruction.element_accumulator));
 

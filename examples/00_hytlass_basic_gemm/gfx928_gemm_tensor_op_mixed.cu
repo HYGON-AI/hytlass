@@ -238,11 +238,11 @@ void reference_hipblas(int m, int n, int k,
   auto err_ = hipblasGemmEx(handle, blas_trans_a, blas_trans_b,
                            m, n, k,
                            &one,
-                           _a, HIPBLAS_R_32F, lda,
-                           _b, HIPBLAS_R_32F, ldb,
+                           _a, HIP_R_32F, lda,
+                           _b, HIP_R_32F, ldb,
                            &zero,
-                           c, HIPBLAS_R_32F, m,
-                           HIPBLAS_R_32F,
+                           c, HIP_R_32F, m,
+                           HIPBLAS_COMPUTE_32F,
                            HIPBLAS_GEMM_DEFAULT);  
   (void)hipDeviceSynchronize();
   if (err_ != 0) {

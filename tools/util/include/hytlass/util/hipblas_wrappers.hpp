@@ -131,11 +131,11 @@ gemm(hipblasHandle_t handle,
     return hipblasGemmEx(handle, transA, transB,
                       m, n, k,
                       reinterpret_cast<const __half*>(alpha),
-                      reinterpret_cast<const __half*>(A), HIPBLAS_R_16F, ldA,
-                      reinterpret_cast<const __half*>(B), HIPBLAS_R_16F, ldB,
+                      reinterpret_cast<const __half*>(A), HIP_R_16F, ldA,
+                      reinterpret_cast<const __half*>(B), HIP_R_16F, ldB,
                       reinterpret_cast<const __half*>(beta),
-                      reinterpret_cast<      __half*>(C), HIPBLAS_R_16F, ldC,
-                      HIPBLAS_R_16F, HIPBLAS_GEMM_DEFAULT);
+                      reinterpret_cast<      __half*>(C), HIP_R_16F, ldC,
+                      HIPBLAS_COMPUTE_16F, HIPBLAS_GEMM_DEFAULT);
 }
 
 // mixed hf gemm
@@ -154,11 +154,11 @@ gemm(hipblasHandle_t handle,
   return hipblasGemmEx(handle, transA, transB,
                       m, n, k,
                       alpha,
-                      reinterpret_cast<const __half*>(A), HIPBLAS_R_16F, ldA,
-                      reinterpret_cast<const __half*>(B), HIPBLAS_R_16F, ldB,
+                      reinterpret_cast<const __half*>(A), HIP_R_16F, ldA,
+                      reinterpret_cast<const __half*>(B), HIP_R_16F, ldB,
                       beta,
-                      C, HIPBLAS_R_32F, ldC,
-                      HIPBLAS_R_32F, HIPBLAS_GEMM_DEFAULT);
+                      C, HIP_R_32F, ldC,
+                      HIPBLAS_COMPUTE_32F, HIPBLAS_GEMM_DEFAULT);
 }
 
 // igemm
@@ -177,11 +177,11 @@ gemm(hipblasHandle_t handle,
   return hipblasGemmEx(handle, transA, transB,
                       m, n, k,
                       alpha,
-                      A, HIPBLAS_R_8I, ldA,
-                      B, HIPBLAS_R_8I, ldB,
+                      A, HIP_R_8I, ldA,
+                      B, HIP_R_8I, ldB,
                       beta,
-                      C, HIPBLAS_R_32I, ldC,
-                      HIPBLAS_R_32I, HIPBLAS_GEMM_DEFAULT);
+                      C, HIP_R_32I, ldC,
+                      HIPBLAS_COMPUTE_32I, HIPBLAS_GEMM_DEFAULT);
 }
 
 // sgemm

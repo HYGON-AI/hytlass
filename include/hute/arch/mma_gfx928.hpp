@@ -56,7 +56,7 @@ namespace hute
         float const& c0, float const& c1, float const& c2, float const& c3)
     {
       // printf("a:%f %f b:%f %f\n",a0,a1,b0,b1);
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
           v4f c;
           v4f d;
           c.x = c0;
@@ -95,7 +95,7 @@ namespace hute
         float const& b0, float const& b1,
         float const& c0, float const& c1, float const& c2, float const& c3)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
           v4f c;
           v4f d;
           c.x = c0;
@@ -135,7 +135,7 @@ namespace hute
         half_t const& b0, half_t const& b1,half_t const& b2, half_t const& b3,
         float const& c0, float const& c1, float const& c2, float const& c3)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
         v4f c;
         v4f d;
         c.x = c0;
@@ -173,7 +173,7 @@ namespace hute
         half_t const& b0, half_t const& b1,half_t const& b2, half_t const& b3,
         float const& c0, float const& c1, float const& c2, float const& c3)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
         v4f c;
         v4f d;
         c.x = c0;
@@ -212,7 +212,7 @@ namespace hute
         float const& c0, float const& c1, float const& c2, float const& c3,
         float const& c4, float const& c5, float const& c6, float const& c7)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
       v4f C0,C1;
       v4f D0,D1;
 
@@ -251,7 +251,7 @@ namespace hute
         float const& c0, float const& c1, float const& c2, float const& c3,
         float const& c4, float const& c5, float const& c6, float const& c7)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
         v4f C0,C1;
         v4f D0,D1;
 
@@ -295,7 +295,7 @@ namespace hute
         float const& c8, float const& c9, float const& c10, float const& c11,
         float const& c12, float const& c13, float const& c14, float const& c15)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
       v4f C0,C1,C2,C3;
       v4f D0,D1,D2,D3;
 
@@ -347,7 +347,7 @@ namespace hute
         float const& c12, float const& c13, float const& c14, float const& c15)
     {
 
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
 
         v4f C0,C1,C2,C3;
         v4f D0,D1,D2,D3;
@@ -410,7 +410,7 @@ namespace hute
         half_t const &b4, half_t const &b5, half_t const &b6, half_t const &b7,
         float const &c0, float const &c1, float const &c2, float const &c3)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
       v4f c;
       v4f d;
       c.x = c0;
@@ -455,7 +455,7 @@ namespace hute
         float const& c0, float const& c1, float const& c2, float const& c3,
         float const& c4, float const& c5, float const& c6, float const& c7)
     {
-#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
       v4f C0,C1;
       v4f D0,D1;
 
@@ -504,7 +504,7 @@ namespace hute
         float const& c0, float const& c1, float const& c2, float const& c3,
         float const& c4, float const& c5, float const& c6, float const& c7)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
       v4f C0,C1;
       v4f D0,D1;
 
@@ -559,7 +559,7 @@ namespace hute
         float const& c8, float const& c9, float const& c10, float const& c11,
         float const& c12, float const& c13, float const& c14, float const& c15)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
 
       v4f C0,C1,C2,C3;
       v4f D0,D1,D2,D3;
@@ -614,7 +614,7 @@ namespace hute
         bfloat16_t const& b0, bfloat16_t const& b1,bfloat16_t const& b2, bfloat16_t const& b3,
         float const& c0, float const& c1, float const& c2, float const& c3)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
       v4f c;
       v4f d;
       c.x = c0;
@@ -659,7 +659,7 @@ namespace hute
         bfloat16_t const& b0, bfloat16_t const& b1,bfloat16_t const& b2, bfloat16_t const& b3,
         float const& c0, float const& c1, float const& c2, float const& c3)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
           v4f c;
           v4f d;
           c.x = c0;
@@ -709,7 +709,7 @@ namespace hute
         float const& c0, float const& c1, float const& c2, float const& c3,
         float const& c4, float const& c5, float const& c6, float const& c7)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
       v4f C0,C1;
       v4f D0,D1;
 
@@ -755,7 +755,7 @@ namespace hute
         float const& c0, float const& c1, float const& c2, float const& c3,
         float const& c4, float const& c5, float const& c6, float const& c7)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
       v4f C0,C1;
       v4f D0,D1;
 
@@ -806,7 +806,7 @@ namespace hute
         float const& c8, float const& c9, float const& c10, float const& c11,
         float const& c12, float const& c13, float const& c14, float const& c15)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
       v4f C0,C1,C2,C3;
       v4f D0,D1,D2,D3;
 
@@ -866,7 +866,7 @@ namespace hute
         float const& c12, float const& c13, float const& c14, float const& c15)
     {
 
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
 
         v4f C0,C1,C2,C3;
         v4f D0,D1,D2,D3;
@@ -922,7 +922,7 @@ namespace hute
         bfloat16_t const &b4, bfloat16_t const &b5, bfloat16_t const &b6, bfloat16_t const &b7,
         float const &c0, float const &c1, float const &c2, float const &c3)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
       v4f c;
       v4f d;
       c.x = c0;
@@ -978,7 +978,7 @@ namespace hute
         float const& c0, float const& c1, float const& c2, float const& c3,
         float const& c4, float const& c5, float const& c6, float const& c7)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
       v4f C0,C1;
       v4f D0,D1;
 
@@ -1039,7 +1039,7 @@ namespace hute
         float const& c0, float const& c1, float const& c2, float const& c3,
         float const& c4, float const& c5, float const& c6, float const& c7)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
       v4f C0,C1;
       v4f D0,D1;
 
@@ -1106,7 +1106,7 @@ namespace hute
         float const& c8, float const& c9, float const& c10, float const& c11,
         float const& c12, float const& c13, float const& c14, float const& c15)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
 
       v4f C0,C1,C2,C3;
       v4f D0,D1,D2,D3;
@@ -1177,7 +1177,7 @@ namespace hute
         int8_t const& b4, int8_t const& b5,int8_t const& b6, int8_t const& b7,
         int const& c0, int const& c1, int const& c2, int const& c3)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
       intx4_t c;
       intx4_t d;
       c.x = c0;
@@ -1224,7 +1224,7 @@ namespace hute
         int const& c0, int const& c1, int const& c2, int const& c3,
         int const& c4, int const& c5, int const& c6, int const& c7)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
       intx4_t C, C0;
       intx4_t D, D0;
       C.x = c0;
@@ -1284,7 +1284,7 @@ namespace hute
         int const& c0, int const& c1, int const& c2, int const& c3,
         int const& c4, int const& c5, int const& c6, int const& c7)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
       intx4_t C, C0;
       intx4_t D, D0;
       C.x = c0;
@@ -1350,7 +1350,7 @@ namespace hute
         int const& c08, int const& c09, int const& c10, int const& c11,
         int const& c12, int const& c13, int const& c14, int const& c15)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
         intx4_t C0, C1, C2, C3;
         intx4_t D0, D1, D2, D3;
         C0.x = c00; C0.y = c01; C0.z = c02; C0.w = c03;
@@ -1408,7 +1408,7 @@ namespace hute
         int8_t const& b12, int8_t const& b13,int8_t const& b14, int8_t const& b15,
         int const& c0, int const& c1, int const& c2, int const& c3)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
       intx4_t c;
       intx4_t d;
       c.x = c0;
@@ -1471,7 +1471,7 @@ namespace hute
         int const& c00, int const& c01, int const& c02, int const& c03,
         int const& c04, int const& c05, int const& c06, int const& c07)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
         intx4_t C0, C1;
         intx4_t D0, D1;
         C0.x = c00; C0.y = c01; C0.z = c02; C0.w = c03;
@@ -1540,7 +1540,7 @@ namespace hute
         int const& c00, int const& c01, int const& c02, int const& c03,
         int const& c04, int const& c05, int const& c06, int const& c07)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
         intx4_t C0, C1;
         intx4_t D0, D1;
         C0.x = c00; C0.y = c01; C0.z = c02; C0.w = c03;
@@ -1617,7 +1617,7 @@ namespace hute
         int const& c08, int const& c09, int const& c10, int const& c11,
         int const& c12, int const& c13, int const& c14, int const& c15)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
         intx4_t C0, C1, C2, C3;
         intx4_t D0, D1, D2, D3;
         C0.x = c00; C0.y = c01; C0.z = c02; C0.w = c03;
@@ -1691,7 +1691,7 @@ namespace hute
         uint8_t const& b4, uint8_t const& b5,uint8_t const& b6, uint8_t const& b7,
         int const& c0, int const& c1, int const& c2, int const& c3)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
       intx4_t c;
       intx4_t d;
       c.x = c0;
@@ -1738,7 +1738,7 @@ namespace hute
         int const& c0, int const& c1, int const& c2, int const& c3,
         int const& c4, int const& c5, int const& c6, int const& c7)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
       intx4_t C, C0;
       intx4_t D, D0;
       C.x = c0;
@@ -1798,7 +1798,7 @@ namespace hute
         int const& c0, int const& c1, int const& c2, int const& c3,
         int const& c4, int const& c5, int const& c6, int const& c7)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
       intx4_t C, C0;
       intx4_t D, D0;
       C.x = c0;
@@ -1864,7 +1864,7 @@ namespace hute
         int const& c08, int const& c09, int const& c10, int const& c11,
         int const& c12, int const& c13, int const& c14, int const& c15)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
         intx4_t C0, C1, C2, C3;
         intx4_t D0, D1, D2, D3;
         C0.x = c00; C0.y = c01; C0.z = c02; C0.w = c03;
@@ -1922,7 +1922,7 @@ namespace hute
         uint8_t const& b12, uint8_t const& b13,uint8_t const& b14, uint8_t const& b15,
         int const& c0, int const& c1, int const& c2, int const& c3)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
       intx4_t c;
       intx4_t d;
       c.x = c0;
@@ -1985,7 +1985,7 @@ namespace hute
         int const& c00, int const& c01, int const& c02, int const& c03,
         int const& c04, int const& c05, int const& c06, int const& c07)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
         intx4_t C0, C1;
         intx4_t D0, D1;
         C0.x = c00; C0.y = c01; C0.z = c02; C0.w = c03;
@@ -2054,7 +2054,7 @@ namespace hute
         int const& c00, int const& c01, int const& c02, int const& c03,
         int const& c04, int const& c05, int const& c06, int const& c07)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
         intx4_t C0, C1;
         intx4_t D0, D1;
         C0.x = c00; C0.y = c01; C0.z = c02; C0.w = c03;
@@ -2131,7 +2131,7 @@ namespace hute
         int const& c08, int const& c09, int const& c10, int const& c11,
         int const& c12, int const& c13, int const& c14, int const& c15)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
         intx4_t C0, C1, C2, C3;
         intx4_t D0, D1, D2, D3;
         C0.x = c00; C0.y = c01; C0.z = c02; C0.w = c03;
@@ -2210,7 +2210,7 @@ namespace hute
         float const& c8,  float const& c9,  float const& c10, float const& c11,
         float const& c12, float const& c13, float const& c14, float const& c15)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__)) && defined(__HIPCC__)
+      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
         v4f C0, C1, C2, C3;
         v4f D0, D1, D2, D3;
         C0.x = c0; C0.y = c4; C0.z = c8;  C0.w = c12;
@@ -2227,28 +2227,6 @@ namespace hute
         D1 = __builtin_hcu_mmac_f32_16x16x16f16(A, B1, C1);
         D2 = __builtin_hcu_mmac_f32_16x16x16f16(A, B2, C2);
         D3 = __builtin_hcu_mmac_f32_16x16x16f16(A, B3, C3);
-
-        d0 = D0.x;  d1 = D1.x;  d2 = D2.x;  d3 = D3.x;
-        d4 = D0.y;  d5 = D1.y;  d6 = D2.y;  d7 = D3.y;
-        d8 = D0.z;  d9 = D1.z;  d10 = D2.z; d11 = D3.z;
-        d12 = D0.w; d13 = D1.w; d14 = D2.w; d15 = D3.w;
-      #elif (defined(__gfx938__)) && defined(__HIPCC__)
-        v4f C0, C1, C2, C3;
-        v4f D0, D1, D2, D3;
-        C0.x = c0; C0.y = c4; C0.z = c8;  C0.w = c12;
-        C1.x = c1; C1.y = c5; C1.z = c9;  C1.w = c13;
-        C2.x = c2; C2.y = c6; C2.z = c10; C2.w = c14;
-        C3.x = c3; C3.y = c7; C3.z = c11; C3.w = c15;
-        __fp16x4_t A, B0, B1, B2, B3;
-        A.x = a0;   A.y = a1;   A.z = a2;   A.w = a3;
-        B0.x = b0;  B0.y = b1;  B0.z = b2;  B0.w = b3;
-        B1.x = b4;  B1.y = b5;  B1.z = b6;  B1.w = b7;
-        B2.x = b8;  B2.y = b9;  B2.z = b10; B2.w = b11;
-        B3.x = b12; B3.y = b13; B3.z = b14; B3.w = b15;
-        D0 = __builtin_hcu_mmac_f32_16x16x16_f16_lit_lts(A, B0, C0, false, false);
-        D1 = __builtin_hcu_mmac_f32_16x16x16_f16_lit_lts(A, B1, C1, false, false);
-        D2 = __builtin_hcu_mmac_f32_16x16x16_f16_lit_lts(A, B2, C2, false, false);
-        D3 = __builtin_hcu_mmac_f32_16x16x16_f16_lit_lts(A, B3, C3, false, false);
 
         d0 = D0.x;  d1 = D1.x;  d2 = D2.x;  d3 = D3.x;
         d4 = D0.y;  d5 = D1.y;  d6 = D2.y;  d7 = D3.y;
@@ -2279,7 +2257,7 @@ namespace hute
         float const& c8,  float const& c9,  float const& c10, float const& c11,
         float const& c12, float const& c13, float const& c14, float const& c15)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__)) && defined(__HIPCC__)
+      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
         v4f C0, C1, C2, C3;
         v4f D0, D1, D2, D3;
         C0.x = c0; C0.y = c4; C0.z = c8;  C0.w = c12;
@@ -2303,35 +2281,6 @@ namespace hute
         D1 = __builtin_hcu_mmac_f32_16x16x16bf16(A, B1, C1);
         D2 = __builtin_hcu_mmac_f32_16x16x16bf16(A, B2, C2);
         D3 = __builtin_hcu_mmac_f32_16x16x16bf16(A, B3, C3);
-
-        d0 = D0.x;  d1 = D1.x;  d2 = D2.x;  d3 = D3.x;
-        d4 = D0.y;  d5 = D1.y;  d6 = D2.y;  d7 = D3.y;
-        d8 = D0.z;  d9 = D1.z;  d10 = D2.z; d11 = D3.z;
-        d12 = D0.w; d13 = D1.w; d14 = D2.w; d15 = D3.w;
-      #elif (defined(__gfx938__)) && defined(__HIPCC__)
-        v4f C0, C1, C2, C3;
-        v4f D0, D1, D2, D3;
-        C0.x = c0; C0.y = c4; C0.z = c8;  C0.w = c12;
-        C1.x = c1; C1.y = c5; C1.z = c9;  C1.w = c13;
-        C2.x = c2; C2.y = c6; C2.z = c10; C2.w = c14;
-        C3.x = c3; C3.y = c7; C3.z = c11; C3.w = c15;
-        hytlass::Array<bfloat16_t, 4> array_a0;
-        hytlass::Array<bfloat16_t, 4> array_b0, array_b1, array_b2, array_b3;
-        array_a0[0] = a0;  array_a0[1] = a1;  array_a0[2] = a2;  array_a0[3] = a3;
-        array_b0[0] = b0;  array_b0[1] = b1;  array_b0[2] = b2;  array_b0[3] = b3;
-        array_b1[0] = b4;  array_b1[1] = b5;  array_b1[2] = b6;  array_b1[3] = b7;
-        array_b2[0] = b8;  array_b2[1] = b9;  array_b2[2] = b10; array_b2[3] = b11;
-        array_b3[0] = b12; array_b3[1] = b13; array_b3[2] = b14; array_b3[3] = b15;
-        __bf16x4_t A, B0, B1, B2, B3;
-        A = *reinterpret_cast<__bf16x4_t*>(&array_a0);
-        B0 = *reinterpret_cast<__bf16x4_t*>(&array_b0);
-        B1 = *reinterpret_cast<__bf16x4_t*>(&array_b1);
-        B2 = *reinterpret_cast<__bf16x4_t*>(&array_b2);
-        B3 = *reinterpret_cast<__bf16x4_t*>(&array_b3);
-        D0 = __builtin_hcu_mmac_f32_16x16x16_bf16_lit_lts(A, B0, C0, false, false);
-        D1 = __builtin_hcu_mmac_f32_16x16x16_bf16_lit_lts(A, B1, C1, false, false);
-        D2 = __builtin_hcu_mmac_f32_16x16x16_bf16_lit_lts(A, B2, C2, false, false);
-        D3 = __builtin_hcu_mmac_f32_16x16x16_bf16_lit_lts(A, B3, C3, false, false);
 
         d0 = D0.x;  d1 = D1.x;  d2 = D2.x;  d3 = D3.x;
         d4 = D0.y;  d5 = D1.y;  d6 = D2.y;  d7 = D3.y;
@@ -2367,7 +2316,7 @@ namespace hute
         float const& c8,  float const& c9,  float const& c10, float const& c11,
         float const& c12, float const& c13, float const& c14, float const& c15)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__)) && defined(__HIPCC__)
+      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
         v4f C0, C1, C2, C3;
         v4f D0, D1, D2, D3;
         C0.x = c0; C0.y = c4; C0.z = c8;  C0.w = c12;
@@ -2393,37 +2342,6 @@ namespace hute
         D1 = __builtin_hcu_mmac_f32_16x16x16f16(A1, B5, D1);
         D2 = __builtin_hcu_mmac_f32_16x16x16f16(A1, B6, D2);
         D3 = __builtin_hcu_mmac_f32_16x16x16f16(A1, B7, D3);
-
-        d0 = D0.x;  d1 = D1.x;  d2 = D2.x;  d3 = D3.x;
-        d4 = D0.y;  d5 = D1.y;  d6 = D2.y;  d7 = D3.y;
-        d8 = D0.z;  d9 = D1.z;  d10 = D2.z; d11 = D3.z;
-        d12 = D0.w; d13 = D1.w; d14 = D2.w; d15 = D3.w;
-      #elif (defined(__gfx938__)) && defined(__HIPCC__)
-        v4f C0, C1, C2, C3;
-        v4f D0, D1, D2, D3;
-        C0.x = c0; C0.y = c4; C0.z = c8;  C0.w = c12;
-        C1.x = c1; C1.y = c5; C1.z = c9;  C1.w = c13;
-        C2.x = c2; C2.y = c6; C2.z = c10; C2.w = c14;
-        C3.x = c3; C3.y = c7; C3.z = c11; C3.w = c15;
-        __fp16x4_t A0, A1, B0, B1, B2, B3, B4, B5, B6, B7;
-        A0.x = a0;  A0.y = a1;  A0.z = a2;  A0.w = a3;
-        A1.x = a4;  A1.y = a5;  A1.z = a6;  A1.w = a7;
-        B0.x = b0;  B0.y = b1;  B0.z = b2;  B0.w = b3;
-        B4.x = b4;  B4.y = b5;  B4.z = b6;  B4.w = b7;
-        B1.x = b8;  B1.y = b9;  B1.z = b10; B1.w = b11;
-        B5.x = b12; B5.y = b13; B5.z = b14; B5.w = b15;
-        B2.x = b16; B2.y = b17; B2.z = b18; B2.w = b19;
-        B6.x = b20; B6.y = b21; B6.z = b22; B6.w = b23;
-        B3.x = b24; B3.y = b25; B3.z = b26; B3.w = b27;
-        B7.x = b28; B7.y = b29; B7.z = b30; B7.w = b31;
-        D0 = __builtin_hcu_mmac_f32_16x16x16_f16_lit_lts(A0, B0, C0, false, false);
-        D1 = __builtin_hcu_mmac_f32_16x16x16_f16_lit_lts(A0, B1, C1, false, false);
-        D2 = __builtin_hcu_mmac_f32_16x16x16_f16_lit_lts(A0, B2, C2, false, false);
-        D3 = __builtin_hcu_mmac_f32_16x16x16_f16_lit_lts(A0, B3, C3, false, false);
-        D0 = __builtin_hcu_mmac_f32_16x16x16_f16_lit_lts(A1, B4, D0, false, false);
-        D1 = __builtin_hcu_mmac_f32_16x16x16_f16_lit_lts(A1, B5, D1, false, false);
-        D2 = __builtin_hcu_mmac_f32_16x16x16_f16_lit_lts(A1, B6, D2, false, false);
-        D3 = __builtin_hcu_mmac_f32_16x16x16_f16_lit_lts(A1, B7, D3, false, false);
 
         d0 = D0.x;  d1 = D1.x;  d2 = D2.x;  d3 = D3.x;
         d4 = D0.y;  d5 = D1.y;  d6 = D2.y;  d7 = D3.y;
@@ -2459,7 +2377,7 @@ namespace hute
         float const& c8,  float const& c9,  float const& c10, float const& c11,
         float const& c12, float const& c13, float const& c14, float const& c15)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__)) && defined(__HIPCC__)
+      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
         v4f C0, C1, C2, C3;
         v4f D0, D1, D2, D3;
         C0.x = c0; C0.y = c4; C0.z = c8;  C0.w = c12;
@@ -2498,50 +2416,6 @@ namespace hute
         D1 = __builtin_hcu_mmac_f32_16x16x16bf16(A1, B5, D1);
         D2 = __builtin_hcu_mmac_f32_16x16x16bf16(A1, B6, D2);
         D3 = __builtin_hcu_mmac_f32_16x16x16bf16(A1, B7, D3);
-
-        d0 = D0.x;  d1 = D1.x;  d2 = D2.x;  d3 = D3.x;
-        d4 = D0.y;  d5 = D1.y;  d6 = D2.y;  d7 = D3.y;
-        d8 = D0.z;  d9 = D1.z;  d10 = D2.z; d11 = D3.z;
-        d12 = D0.w; d13 = D1.w; d14 = D2.w; d15 = D3.w;
-      #elif (defined(__gfx938__)) && defined(__HIPCC__)
-        v4f C0, C1, C2, C3;
-        v4f D0, D1, D2, D3;
-        C0.x = c0; C0.y = c4; C0.z = c8;  C0.w = c12;
-        C1.x = c1; C1.y = c5; C1.z = c9;  C1.w = c13;
-        C2.x = c2; C2.y = c6; C2.z = c10; C2.w = c14;
-        C3.x = c3; C3.y = c7; C3.z = c11; C3.w = c15;
-        hytlass::Array<bfloat16_t, 4> array_a0, array_a1;
-        hytlass::Array<bfloat16_t, 4> array_b0, array_b1, array_b2, array_b3;
-        hytlass::Array<bfloat16_t, 4> array_b4, array_b5, array_b6, array_b7;
-        array_a0[0] = a0;  array_a0[1] = a1;  array_a0[2] = a2;  array_a0[3] = a3;
-        array_a1[0] = a4;  array_a1[1] = a5;  array_a1[2] = a6;  array_a1[3] = a7;
-        array_b0[0] = b0;  array_b0[1] = b1;  array_b0[2] = b2;  array_b0[3] = b3;
-        array_b4[0] = b4;  array_b4[1] = b5;  array_b4[2] = b6;  array_b4[3] = b7;
-        array_b1[0] = b8;  array_b1[1] = b9;  array_b1[2] = b10; array_b1[3] = b11;
-        array_b5[0] = b12; array_b5[1] = b13; array_b5[2] = b14; array_b5[3] = b15;
-        array_b2[0] = b16; array_b2[1] = b17; array_b2[2] = b18; array_b2[3] = b19;
-        array_b6[0] = b20; array_b6[1] = b21; array_b6[2] = b22; array_b6[3] = b23;
-        array_b3[0] = b24; array_b3[1] = b25; array_b3[2] = b26; array_b3[3] = b27;
-        array_b7[0] = b28; array_b7[1] = b29; array_b7[2] = b30; array_b7[3] = b31;
-        __bf16x4_t A0, A1, B0, B1, B2, B3, B4, B5, B6, B7;
-        A0 = *reinterpret_cast<__bf16x4_t*>(&array_a0);
-        A1 = *reinterpret_cast<__bf16x4_t*>(&array_a1);
-        B0 = *reinterpret_cast<__bf16x4_t*>(&array_b0);
-        B1 = *reinterpret_cast<__bf16x4_t*>(&array_b1);
-        B2 = *reinterpret_cast<__bf16x4_t*>(&array_b2);
-        B3 = *reinterpret_cast<__bf16x4_t*>(&array_b3);
-        B4 = *reinterpret_cast<__bf16x4_t*>(&array_b4);
-        B5 = *reinterpret_cast<__bf16x4_t*>(&array_b5);
-        B6 = *reinterpret_cast<__bf16x4_t*>(&array_b6);
-        B7 = *reinterpret_cast<__bf16x4_t*>(&array_b7);
-        D0 = __builtin_hcu_mmac_f32_16x16x16_bf16_lit_lts(A0, B0, C0, false, false);
-        D1 = __builtin_hcu_mmac_f32_16x16x16_bf16_lit_lts(A0, B1, C1, false, false);
-        D2 = __builtin_hcu_mmac_f32_16x16x16_bf16_lit_lts(A0, B2, C2, false, false);
-        D3 = __builtin_hcu_mmac_f32_16x16x16_bf16_lit_lts(A0, B3, C3, false, false);
-        D0 = __builtin_hcu_mmac_f32_16x16x16_bf16_lit_lts(A1, B4, D0, false, false);
-        D1 = __builtin_hcu_mmac_f32_16x16x16_bf16_lit_lts(A1, B5, D1, false, false);
-        D2 = __builtin_hcu_mmac_f32_16x16x16_bf16_lit_lts(A1, B6, D2, false, false);
-        D3 = __builtin_hcu_mmac_f32_16x16x16_bf16_lit_lts(A1, B7, D3, false, false);
 
         d0 = D0.x;  d1 = D1.x;  d2 = D2.x;  d3 = D3.x;
         d4 = D0.y;  d5 = D1.y;  d6 = D2.y;  d7 = D3.y;

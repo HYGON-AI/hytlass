@@ -611,13 +611,15 @@ endif()
 if(NOT WIN32)
   # Add common library search paths so executables and libraries can load and run
   # without LD_LIBRARY_PATH being set.
-  link_libraries(
-    "-Wl,-rpath,'$ORIGIN'"
-    "-Wl,-rpath,'$ORIGIN/../lib64'"
-    "-Wl,-rpath,'$ORIGIN/../lib'"
-    "-Wl,-rpath,'${DTK_ROOT_DIR}/lib64'"
-    "-Wl,-rpath,'${DTK_ROOT_DIR}/lib'"
-    )
+  # Let CMake escape $ORIGIN for the selected build system (including Ninja).
+  set(HYTLASS_RUNTIME_LIBRARY_PATHS
+    "$ORIGIN"
+    "$ORIGIN/../lib64"
+    "$ORIGIN/../lib"
+    "${DTK_ROOT_DIR}/lib64"
+    "${DTK_ROOT_DIR}/lib")
+  list(APPEND CMAKE_BUILD_RPATH ${HYTLASS_RUNTIME_LIBRARY_PATHS})
+  list(APPEND CMAKE_INSTALL_RPATH ${HYTLASS_RUNTIME_LIBRARY_PATHS})
 endif()
 
 ################################################################################
@@ -658,7 +660,7 @@ install(DIRECTORY DESTINATION ${HYTLASS_TEST_INSTALL_PREFIX}/ctest)
 include(${CMAKE_CURRENT_SOURCE_DIR}/hipBLAS.cmake)
 
 if (HYTLASS_ENABLE_HIPBLAS)
-  target_compile_definitions(HYTLASS INTERFACE HYTLASS_ENABLE_HIPBLAS=1)
+  target_compile_definitions(HYTLASS INTERFACE HYTLASS_ENABLE_HIPBLAS=1 HIPBLAS_V2)
 endif()
 
 ################################################################################

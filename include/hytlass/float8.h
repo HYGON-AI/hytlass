@@ -44,7 +44,7 @@
 #pragma GCC diagnostic ignored "-Wstrict-aliasing"
 #endif
 
-#if (defined(__gfx938__)) && __HIP_DEVICE_COMPILE__
+#if (defined(__gfx938__) || defined(__gfx946__)) && __HIP_DEVICE_COMPILE__
   #define HIP_FP8_CVT_ENABLE 1
 #endif
 

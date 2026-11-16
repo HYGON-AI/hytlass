@@ -69,7 +69,7 @@ struct GFX928_DS_READ_DS_M32x8_B32
        float& dst2, 
        float& dst3)
   {
-    #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+    #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
     v4f d;
 
     d = __builtin_hcu_ds_read_m32x8f32((float *)&smem_src, short(0));
@@ -93,7 +93,7 @@ struct GFX928_DS_READ_DS_M32x16_B16
        half_t& dst0, half_t& dst1, half_t& dst2, half_t& dst3,
        half_t& dst4, half_t& dst5, half_t& dst6, half_t& dst7)
   {
-    #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+    #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
     __fp16x8_t d;
     d = __builtin_hcu_ds_read_m32x16f16((__fp16*)&smem_src, short(0));
     half_t * dst = reinterpret_cast<half_t *>(&d);
@@ -120,7 +120,7 @@ struct GFX928_DS_READ_DS_M32x16_B16_ALT
        half_t& dst0, half_t& dst1, half_t& dst2, half_t& dst3,
        half_t& dst4, half_t& dst5, half_t& dst6, half_t& dst7)
   {
-    #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+    #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
     __fp16x8_t d;
     d = __builtin_hcu_ds_read_m32x16f16_alt((__fp16*)&smem_src, short(0));
     half_t * dst = reinterpret_cast<half_t *>(&d);
@@ -148,7 +148,7 @@ struct GFX928_DS_READ_DS_M32x32_B8
        uint8_t& dst08, uint8_t& dst09, uint8_t& dst10, uint8_t& dst11,
        uint8_t& dst12, uint8_t& dst13, uint8_t& dst14, uint8_t& dst15)
   {
-    #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+    #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
     v4i d;
     d = __builtin_hcu_ds_read_m32x32u8((int*)&smem_src, short(0));
     uint8_t * dst = reinterpret_cast<uint8_t *>(&d);
@@ -178,7 +178,7 @@ void
 copy_ds_read_m(uint128_t const* const smem_ptr,
                T* rmem_ptr)
 {
-#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)) && defined(__HIPCC__)
+#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
   if constexpr (std::is_same_v<T, float>) {
     GFX928_DS_READ_DS_M32x8_B32::copy(
       *smem_ptr,

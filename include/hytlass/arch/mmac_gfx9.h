@@ -32,9 +32,10 @@
 
 #include "hytlass/hytlass.h"
 
-// Native MMAC register ABI. The gfx938 instructions retain the gfx928/gfx936
-// lane layout when LIT, LTS and integer saturation are all disabled.
-#if defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__)
+// Native MMAC register ABI. The gfx938/gfx946 instructions retain the gfx928/gfx936
+// lane layout when LIT, LTS and integer saturation are all disabled. gfx946
+// replaces the removed FP32 K=8 instruction with two native FP32 K=4 operations.
+#if defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)
 namespace hytlass::arch::detail {
 
 typedef float MmacFloat2 __attribute__((ext_vector_type(2)));
@@ -46,8 +47,25 @@ typedef int MmacInt4 __attribute__((ext_vector_type(4)));
 
 HYTLASS_DEVICE
 MmacFloat4 mmac_f32_16x16x8_f32(MmacFloat2 a, MmacFloat2 b, MmacFloat4 c) {
-#if defined(__gfx938__)
-  return __builtin_hcu_mmac_16x16x8_f32_lit_lts(a, b, c, false, false);
+#if defined(__gfx946__)
+  // gfx946 ISA 3.14.2 removes V_MMAC_16X16X8_F32 but retains K=4 (opcode 964).
+  // K=8 stores k=2*(lane/16)+{0,1} in each lane; K=4 stores k=lane/16.
+  // Repack A/B into contiguous K halves, preserving the existing C/D layout
+  // and the K accumulation order. Selecting x/y must happen AFTER the shuffle.
+  int lane = int(__lane_id());
+  int source_lane = lane % 16 + (lane / 32) * 16;
+  int element = (lane / 16) % 2;
+  MmacFloat2 a_lo = {__shfl(a.x, source_lane, 64), __shfl(a.y, source_lane, 64)};
+  MmacFloat2 b_lo = {__shfl(b.x, source_lane, 64), __shfl(b.y, source_lane, 64)};
+  MmacFloat2 a_hi = {__shfl(a.x, source_lane + 32, 64), __shfl(a.y, source_lane + 32, 64)};
+  MmacFloat2 b_hi = {__shfl(b.x, source_lane + 32, 64), __shfl(b.y, source_lane + 32, 64)};
+
+  // VSTEP=0, LTS=0: four consecutive accumulator registers, no transpose.
+  asm volatile("v_mmac_16x16x4_f32 %0, %1, %2, %0 vstep:0\n\t"
+               : "+v"(c) : "v"(a_lo[element]), "v"(b_lo[element]));
+  asm volatile("v_mmac_16x16x4_f32 %0, %1, %2, %0 vstep:0\n\t"
+               : "+v"(c) : "v"(a_hi[element]), "v"(b_hi[element]));
+  return c;
 #else
   return __builtin_hcu_mmac_f32_16x16x8f32(a, b, c);
 #endif
@@ -55,51 +73,27 @@ MmacFloat4 mmac_f32_16x16x8_f32(MmacFloat2 a, MmacFloat2 b, MmacFloat4 c) {
 
 HYTLASS_DEVICE
 MmacFloat4 mmac_f32_16x16x8_tf32(MmacFloat2 a, MmacFloat2 b, MmacFloat4 c) {
-#if defined(__gfx938__)
-  return __builtin_hcu_mmac_f32_16x16x8_tf32_lit_lts(a, b, c, false, false);
-#else
   return __builtin_hcu_mmac_f32_16x16x8tf32(a, b, c);
-#endif
 }
 
 HYTLASS_DEVICE
 MmacFloat4 mmac_f32_16x16x16_f16(MmacHalf4 a, MmacHalf4 b, MmacFloat4 c) {
-#if defined(__gfx938__)
-  return __builtin_hcu_mmac_f32_16x16x16_f16_lit_lts(a, b, c, false, false);
-#else
   return __builtin_hcu_mmac_f32_16x16x16f16(a, b, c);
-#endif
 }
 
 HYTLASS_DEVICE
 MmacFloat4 mmac_f32_16x16x16_bf16(MmacBfloat4 a, MmacBfloat4 b, MmacFloat4 c) {
-#if defined(__gfx938__)
-  return __builtin_hcu_mmac_f32_16x16x16_bf16_lit_lts(a, b, c, false, false);
-#else
   return __builtin_hcu_mmac_f32_16x16x16bf16(a, b, c);
-#endif
 }
 
 HYTLASS_DEVICE
 MmacInt4 mmac_i32_16x16x32_i8(long a, long b, MmacInt4 c) {
-#if defined(__gfx938__)
-  return __builtin_hcu_mmac_i32_16x16x32_i8_lit_clamp_lts(
-      __builtin_bit_cast(MmacInt2, a), __builtin_bit_cast(MmacInt2, b),
-      c, false, false, false);
-#else
   return __builtin_hcu_mmac_i32_16x16x32i8(a, b, c);
-#endif
 }
 
 HYTLASS_DEVICE
 MmacInt4 mmac_i32_16x16x32_u8(long a, long b, MmacInt4 c) {
-#if defined(__gfx938__)
-  return __builtin_hcu_mmac_i32_16x16x32_u8_lit_clamp_lts(
-      __builtin_bit_cast(MmacInt2, a), __builtin_bit_cast(MmacInt2, b),
-      c, false, false, false);
-#else
   return __builtin_hcu_mmac_i32_16x16x32u8(a, b, c);
-#endif
 }
 
 } // namespace hytlass::arch::detail

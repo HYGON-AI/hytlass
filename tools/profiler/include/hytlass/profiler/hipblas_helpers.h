@@ -65,7 +65,7 @@ bool get_hipblas_transpose_operation(
   library::ComplexTransform transform = library::ComplexTransform::kNone);
 
 /// Maps a HYTLASS numeric type to a hipBLAS data type enumeration
-bool get_hipblas_datatype(hipblasDatatype_t &data_type, library::NumericTypeID element_type);
+bool get_hipblas_datatype(hipDataType &data_type, library::NumericTypeID element_type);
 
 /// Gets the hipblas algorithm given threadblock tile dimensions and math opcode class
 hipblasGemmAlgo_t get_hipblas_gemm_algo(
@@ -126,10 +126,10 @@ struct hipblasGemmExDispatcher {
   // hipblas-specific data structures to fill hipblas API call arguments
   hipblasOperation_t trans_A;
   hipblasOperation_t trans_B;
-  hipblasDatatype_t data_type_A;
-  hipblasDatatype_t data_type_B;
-  hipblasDatatype_t data_type_C;
-  hipblasDatatype_t compute_data_type;
+  hipDataType data_type_A;
+  hipDataType data_type_B;
+  hipDataType data_type_C;
+  hipblasComputeType_t compute_data_type;
 
   hipblasGemmAlgo_t algo;
   Status status;

@@ -51,7 +51,7 @@ namespace hute {
         float const& c0, float const& c1, float const& c2, float const& c3,
         float const& c4, float const& c5, float const& c6, float const& c7)
     {
-      #if (defined(__gfx938__)) && defined(__HIPCC__)
+      #if (defined(__gfx938__) || defined(__gfx946__)) && defined(__HIPCC__)
         v4f C0, C1;
         v4f D0, D1;
         C0.x = c0; C0.y = c1; C0.z = c2; C0.w = c3;
@@ -90,7 +90,7 @@ namespace hute {
         float const& c8,  float const& c9,  float const& c10, float const& c11,
         float const& c12, float const& c13, float const& c14, float const& c15)
     {
-      #if (defined(__gfx938__)) && defined(__HIPCC__)
+      #if (defined(__gfx938__) || defined(__gfx946__)) && defined(__HIPCC__)
         v4f C0, C1, C2, C3;
         v4f D0, D1, D2, D3;
         C0.x = c0;  C1.x = c1;  C0.y = c2;  C1.y = c3;

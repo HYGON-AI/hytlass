@@ -96,7 +96,7 @@ struct Mma<
           FragmentA const &a,
           FragmentB const &b,
           FragmentC const &c) const {
-#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__))
+#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__))
     v4f _c;
     v4f _d;
     _c.x = c[0];
@@ -163,7 +163,7 @@ struct Mma<
     FragmentA const &a,
     FragmentB const &b,
     FragmentC const &c) const {
-#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__))
+#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__))
     v4f _c;
     v4f _d;
     _c.x = c[0];
@@ -231,7 +231,7 @@ struct Mma<
     FragmentA const &a,
     FragmentB const &b,
     FragmentC const &c) const {
-#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__))
+#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__))
     v4f _c;
     v4f _d;
 
@@ -301,7 +301,7 @@ struct Mma<
     FragmentA const &a,
     FragmentB const &b,
     FragmentC const &c) const {
-#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__))
+#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__))
     v4f _c;
     v4f _d;
     _c.x = c[0];
@@ -370,7 +370,7 @@ struct Mma<
     FragmentB const &b,
     FragmentC const &c) const {
 
-#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__))
+#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__))
     intx4_t _c;
     intx4_t _d;
 
@@ -439,7 +439,7 @@ struct Mma<
     FragmentA const &a,
     FragmentB const &b,
     FragmentC const &c) const {
-#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__))
+#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__))
     intx4_t _c;
     intx4_t _d;
 
@@ -508,7 +508,7 @@ struct Mma<
     FragmentA const &a,
     FragmentB const &b,
     FragmentC const &c) const {
-#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__))
+#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__))
     v4f _c;
     v4f _d0;
     v4f _d1;
@@ -582,7 +582,7 @@ struct Mma<
     FragmentA const &a,
     FragmentB const &b,
     FragmentC const &c) const {
-#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__))
+#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__))
     v4f _c;
     v4f _d0;
     v4f _d1;
@@ -656,7 +656,7 @@ struct Mma<
     FragmentA const &a,
     FragmentB const &b,
     FragmentC const &c) const {
-#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__))
+#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__))
     intx4_t _c;
     intx4_t _d0;
     intx4_t _d1;
@@ -730,7 +730,7 @@ struct Mma<
     FragmentA const &a,
     FragmentB const &b,
     FragmentC const &c) const {
-#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__))
+#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__))
     intx4_t _c;
     intx4_t _d0;
     intx4_t _d1;
