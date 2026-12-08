@@ -56,7 +56,7 @@ class CollectiveEpilogue {
 #include "detail.hpp"
 #include "default_epilogue.hpp"
 #include "default_epilogue_array.hpp"
-#include "gfx928_epilogue_vectorized.hpp"
-#include "gfx928_epilogue_vectorized_array.hpp"
-#include "gfx928_epilogue_builder.hpp"
+#include "default_vectorized_epilogue.hpp"
+#include "default_vectorized_epilogue_array.hpp"
+#include "collective_builder.hpp"
 /////////////////////////////////////////////////////////////////////////////////////////////////

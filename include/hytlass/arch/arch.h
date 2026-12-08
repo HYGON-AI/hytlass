@@ -36,6 +36,7 @@
 #pragma once
 
 #include "hytlass/hytlass.h"
+#include "hytlass/arch/config.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -55,6 +56,14 @@ struct Gfx906{
 
 struct Gfx928{
   static int const kMinComputeCapability = 928;
+};
+
+struct Gfx936{
+  static int const kMinComputeCapability = 936;
+};
+
+struct Gfx938{
+  static int const kMinComputeCapability = 938;
 };
 
 /// Triggers a breakpoint on the device

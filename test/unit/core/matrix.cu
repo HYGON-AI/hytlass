@@ -43,6 +43,33 @@
 
 /////////////////////////////////////////////////////////////////////////////////////////////////
 
+namespace {
+
+template <int N>
+void check_axis_transforms() {
+  using Matrix = hytlass::Matrix<float, N, N>;
+  hytlass::Matrix<float, 3, 1> const axis(0, 0, 1);
+  float const angle = 0.75f;
+  auto const rotation = Matrix::rotation(angle, axis);
+  auto const expected_rotation = Matrix::rotation_Z(angle);
+  auto const reflection = Matrix::reflection(axis);
+
+  for (int row = 0; row < N; ++row) {
+    for (int col = 0; col < N; ++col) {
+      EXPECT_FLOAT_EQ(rotation.at(row, col), expected_rotation.at(row, col));
+      float const expected_reflection = row == col ? (row == 2 ? -1.0f : 1.0f) : 0.0f;
+      EXPECT_FLOAT_EQ(reflection.at(row, col), expected_reflection);
+    }
+  }
+}
+
+} // namespace
+
+TEST(Matrix, axis_rotation_and_reflection) {
+  check_axis_transforms<3>();
+  check_axis_transforms<4>();
+}
+
 TEST(Matrix, elementwise_add) {
 
   using Matrix4x4 = hytlass::Matrix4x4<float>;

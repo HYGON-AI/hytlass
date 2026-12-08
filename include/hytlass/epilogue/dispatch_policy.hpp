@@ -45,8 +45,8 @@ namespace hytlass::epilogue {
 // Builder Epilogue Schedules
 //
 //////////////////////////////////////////////////////////////////////////////
-struct VectorSpecialized {};
-struct PtrArrayVectorSpecialized {};
+struct DefaultVectorizedSpecialized {};
+struct PtrArrayDefaultVectorizedSpecialized {};
 struct NoSmemWarpSpecialized {};
 struct PtrArrayNoSmemWarpSpecialized {};
 

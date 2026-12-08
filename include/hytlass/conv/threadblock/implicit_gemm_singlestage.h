@@ -46,6 +46,8 @@
 #include "hytlass/gemm/gemm.h"
 #include "hytlass/gemm/threadblock/mma_base.h"
 
+#include "hute/arch/synchronization.hpp"
+
 /////////////////////////////////////////////////////////////////////////////////////////////////
 
 namespace hytlass {
@@ -273,7 +275,8 @@ public:
           this->warp_tile_iterator_B_.add_tile_offset(
             {-Base::kStages * Policy::kPartitionsK * Base::kWarpGemmIterations, 0}); 
 
-          __syncthreads();
+          hute::wait_lgkmcnt<0>();
+          hute::s_barrier();
         }
 
         if constexpr (Base::kWarpGemmIterations == 1) {

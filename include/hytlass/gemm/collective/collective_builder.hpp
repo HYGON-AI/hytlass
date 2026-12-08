@@ -93,4 +93,5 @@ struct CollectiveBuilder {
 
 #include "hytlass/gemm/collective/gfx928_gmma_builder.hpp"
 #include "hytlass/gemm/collective/gfx906_gmma_builder.hpp"
+#include "hytlass/gemm/collective/gfx938_gmma_builder.hpp"
 /////////////////////////////////////////////////////////////////////////////////////////////////

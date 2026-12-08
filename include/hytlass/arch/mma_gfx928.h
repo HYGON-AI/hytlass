@@ -38,6 +38,7 @@
 
 #include <assert.h>
 
+#include "hytlass/arch/config.h"
 #include "hytlass/arch/mma.h"
 #include "hytlass/layout/matrix.h"
 #include "hytlass/numeric_types.h"
@@ -96,7 +97,7 @@ struct Mma<
           FragmentA const &a,
           FragmentB const &b,
           FragmentC const &c) const {
-#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__))
+#if defined(HYTLASS_ARCH_MMAC_GFX928_ENABLED)
     v4f _c;
     v4f _d;
     _c.x = c[0];
@@ -163,7 +164,7 @@ struct Mma<
     FragmentA const &a,
     FragmentB const &b,
     FragmentC const &c) const {
-#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__))
+#if defined(HYTLASS_ARCH_MMAC_GFX928_ENABLED)
     v4f _c;
     v4f _d;
     _c.x = c[0];
@@ -231,7 +232,7 @@ struct Mma<
     FragmentA const &a,
     FragmentB const &b,
     FragmentC const &c) const {
-#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__))
+#if defined(HYTLASS_ARCH_MMAC_GFX928_ENABLED)
     v4f _c;
     v4f _d;
 
@@ -301,7 +302,7 @@ struct Mma<
     FragmentA const &a,
     FragmentB const &b,
     FragmentC const &c) const {
-#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__))
+#if defined(HYTLASS_ARCH_MMAC_GFX928_ENABLED)
     v4f _c;
     v4f _d;
     _c.x = c[0];
@@ -370,7 +371,7 @@ struct Mma<
     FragmentB const &b,
     FragmentC const &c) const {
 
-#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__))
+#if defined(HYTLASS_ARCH_MMAC_GFX928_ENABLED)
     intx4_t _c;
     intx4_t _d;
 
@@ -439,7 +440,7 @@ struct Mma<
     FragmentA const &a,
     FragmentB const &b,
     FragmentC const &c) const {
-#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__))
+#if defined(HYTLASS_ARCH_MMAC_GFX928_ENABLED)
     intx4_t _c;
     intx4_t _d;
 
@@ -508,7 +509,7 @@ struct Mma<
     FragmentA const &a,
     FragmentB const &b,
     FragmentC const &c) const {
-#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__))
+#if defined(HYTLASS_ARCH_MMAC_GFX928_ENABLED)
     v4f _c;
     v4f _d0;
     v4f _d1;
@@ -582,7 +583,7 @@ struct Mma<
     FragmentA const &a,
     FragmentB const &b,
     FragmentC const &c) const {
-#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__))
+#if defined(HYTLASS_ARCH_MMAC_GFX928_ENABLED)
     v4f _c;
     v4f _d0;
     v4f _d1;
@@ -656,7 +657,7 @@ struct Mma<
     FragmentA const &a,
     FragmentB const &b,
     FragmentC const &c) const {
-#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__))
+#if defined(HYTLASS_ARCH_MMAC_GFX928_ENABLED)
     intx4_t _c;
     intx4_t _d0;
     intx4_t _d1;
@@ -730,7 +731,7 @@ struct Mma<
     FragmentA const &a,
     FragmentB const &b,
     FragmentC const &c) const {
-#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__))
+#if defined(HYTLASS_ARCH_MMAC_GFX928_ENABLED)
     intx4_t _c;
     intx4_t _d0;
     intx4_t _d1;

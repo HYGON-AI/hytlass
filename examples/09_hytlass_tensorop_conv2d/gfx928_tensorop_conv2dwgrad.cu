@@ -604,6 +604,7 @@ int main(int argc, char const **args) {
     return 0;
   }
 
+  bool passed = true;
   if (options.benchmark) {
     // Benchmark several layers
 
@@ -641,6 +642,8 @@ int main(int argc, char const **args) {
         options.update({N, layer.h, layer.w, layer.c}, {layer.k, layer.r, layer.s, layer.c});
 
         Result result = profile_convolution(options);
+        passed &= result.status == hytlass::Status::kSuccess && result.error == hipSuccess &&
+                  (!options.reference_check || result.reference_check == hytlass::Status::kSuccess);
         result.print(std::cout, idx, options) << std::endl;
       }
 
@@ -656,11 +659,13 @@ int main(int argc, char const **args) {
     }
 
     Result result = profile_convolution(options);
+    passed &= result.status == hytlass::Status::kSuccess && result.error == hipSuccess &&
+              (!options.reference_check || result.reference_check == hytlass::Status::kSuccess);
 
     Result::print_header(std::cout, options) << std::endl;
     result.print(std::cout, 1, options) << std::endl;
   }
-  return 0;
+  return passed ? 0 : 1;
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////////

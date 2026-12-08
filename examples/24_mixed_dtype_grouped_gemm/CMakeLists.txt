@@ -1,5 +1,4 @@
-#################################################################################################
-# Copyright (c) 2023 - 2025 Hygon Information Technology Co., Ltd. All rights reserved.
+# Copyright (c) 2026 Hygon Information Technology Co., Ltd. All rights reserved.
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # Redistribution and use in source and binary forms, with or without
@@ -26,6 +25,42 @@
 # CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 # OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-#
-#################################################################################################
-cmake .. -DHYTLASS_HIPCC_ARCHS=928 -DHYTLASS_ENABLE_EXAMPLES=OFF -DHYTLASS_LIBRARY_KERNELS=hgemm -DHYTLASS_ENABLE_TESTS=OFF -DHYTLASS_UNITY_BUILD_ENABLED=OFF -DCMAKE_CXX_COMPILER=hipcc -DCMAKE_BUILD_TYPE=Debug -DHYTLASS_DEBUG_TRACE_LEVEL=1
+
+set(TEST_SHAPES "--benchmark=${CMAKE_CURRENT_SOURCE_DIR}/regression_shapes.txt")
+set(TEST_DIRECT_GROUPED "${TEST_SHAPES}" --c=0 --mode=0 --iterations=0)
+set(TEST_SCALE_GROUPED "${TEST_SHAPES}" --c=128 --mode=1 --iterations=0)
+set(TEST_SCALE_ZERO_GROUPED "${TEST_SHAPES}" --c=128 --mode=2 --iterations=0)
+set(TEST_RANDOM_GROUPED --groups=2 --n=64 --k=64 --c=64 --iterations=0)
+set(TEST_SCALE_PERCOL --groups=2 --m=80 --n=48 --k=144 --c=144
+  --alpha=1 --beta=0 --iterations=0)
+set(TEST_PROFILING "${TEST_SHAPES}" --c=128 --mode=2 --warmup=1 --iterations=1)
+set(TEST_HELP --help)
+
+set(TEST_CASES
+  TEST_DIRECT_GROUPED
+  TEST_SCALE_GROUPED
+  TEST_SCALE_ZERO_GROUPED
+  TEST_RANDOM_GROUPED
+  TEST_SCALE_PERCOL
+  TEST_PROFILING
+  TEST_HELP
+  )
+
+set(mixed_dtype_archs ${HYTLASS_HIPCC_ARCHS_ENABLED})
+list(FILTER HYTLASS_HIPCC_ARCHS_ENABLED INCLUDE REGEX "^(928|936|938)$")
+if(HYTLASS_HIPCC_ARCHS_ENABLED)
+  hytlass_example_add_executable(
+    hute_gfx928_mixed_dtype_group_gemm
+    gfx928_mixed_dtype_grouped_gemm.cu
+    TEST_COMMAND_OPTIONS ${TEST_CASES}
+    )
+endif()
+
+if("938" IN_LIST mixed_dtype_archs)
+  set(HYTLASS_HIPCC_ARCHS_ENABLED 938)
+  hytlass_example_add_executable(
+    gfx938_mixed_dtype_group_gemm
+    gfx938_mixed_dtype_group_gemm.cu
+    TEST_COMMAND_OPTIONS ${TEST_CASES}
+    )
+endif()

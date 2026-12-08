@@ -150,7 +150,7 @@ struct IsDefaultEpilogue<hytlass::epilogue::collective::DefaultEpilogue<args...>
 };
 
 template<class ...args>
-struct IsDefaultEpilogue<hytlass::epilogue::collective::Epilogue<args...>> {
+struct IsDefaultEpilogue<hytlass::epilogue::collective::DefaultVectorizedEpilogue<args...>> {
   static constexpr bool value = true;
 };
 
@@ -266,7 +266,8 @@ template<
   class ScheduleType_, 
   class Gemm, 
   class ElementA_ = typename Gemm::GemmKernel::ElementA,
-  class ElementB_ = typename Gemm::GemmKernel::ElementB> 
+  class ElementB_ = typename Gemm::GemmKernel::ElementB,
+  class Enable = void>
 struct HostCollectiveMainloop {
   // Kernel data types
   using ElementA = ElementA_;
@@ -323,7 +324,7 @@ struct HostCollectiveMainloop {
     init_A(init_A_), init_B(init_B_), seed(seed_),
     check_relative_equality(check_relative_equality_) { }
 
-  template<class ProblemShapeType>
+  template<bool InitializeOperands = true, class ProblemShapeType>
   bool initialize(ProblemShapeType problem_size) {
     //
     // Allocate the GEMM workspace
@@ -347,17 +348,18 @@ struct HostCollectiveMainloop {
     tensor_A.resize(a_coord, hytlass::layout::Affine2Layout_Factory<LayoutTagA>::layout_factory(a_coord, stride_factor_A));
     tensor_B.resize(b_coord, hytlass::layout::Affine2Layout_Factory<LayoutTagB>::layout_factory(b_coord, stride_factor_B));
  
-    EXPECT_TRUE(initialize_tensor(tensor_A.host_view(), init_A, seed + 2022));
-    EXPECT_TRUE(initialize_tensor(tensor_B.host_view(), init_B, seed + 2021));
+    if constexpr (InitializeOperands) {
+      EXPECT_TRUE(initialize_tensor(tensor_A.host_view(), init_A, seed + 2022));
+      EXPECT_TRUE(initialize_tensor(tensor_B.host_view(), init_B, seed + 2021));
 
-    // It is possible to randomly initialize to all zeros, so override this with non-zeros
-    // in the upper left corner of each operand.
-    tensor_A.host_view().at({0, 0}) = ElementA(1);
-    tensor_B.host_view().at({0, 0}) = ElementB(1);
+      // Set the first element of each operand to a nonzero value so random
+      // initialization cannot produce an all-zero operand.
+      tensor_A.host_view().at({0, 0}) = ElementA(1);
+      tensor_B.host_view().at({0, 0}) = ElementB(1);
 
-    tensor_A.sync_device();
-    tensor_B.sync_device();
-
+      tensor_A.sync_device();
+      tensor_B.sync_device();
+    }
     return true;
   }
 
@@ -1634,12 +1636,8 @@ bool TestAll(double alpha = 1.0, double beta = 0.0, CheckEquality check_relative
 
   std::vector<int> problem_size_k = {max_alignment, TileShapeK * (Stages + 1) - max_alignment};
 
-  std::vector problem_splits = {detail::Splits{1}};
   static constexpr bool UsesStreamKScheduler = hute::is_same_v<typename Gemm::GemmKernel::TileSchedulerTag, hytlass::gemm::StreamKScheduler>;
   if constexpr (UsesStreamKScheduler) {
-    problem_splits.push_back(detail::Splits{2});
-    problem_splits.push_back(detail::Splits{3});
-
     // Use larger K sizes for stream-K tests
     static constexpr int min_tiles_per_sk_unit = hytlass::gemm::kernel::detail::PersistentTileSchedulerStreamKParams::min_iters_per_sk_unit_;
     problem_size_k = {TileShapeK * min_tiles_per_sk_unit, TileShapeK * 3 * min_tiles_per_sk_unit - max_alignment};
@@ -1653,20 +1651,20 @@ bool TestAll(double alpha = 1.0, double beta = 0.0, CheckEquality check_relative
     for (int n : problem_size_n) {
       for (int k : problem_size_k) {
         std::vector problem_splits = {detail::Splits{1}};
-        auto max_splits = (k + TileShapeK - 1) / TileShapeK;
-        if (max_splits > 2) {
-          problem_splits.push_back(detail::Splits{2});
-        }
-        if (max_splits > 3) {
-          problem_splits.push_back(detail::Splits{3});
-        }
+        if constexpr (UsesStreamKScheduler) {
+          auto max_splits = (k + TileShapeK - 1) / TileShapeK;
+          if (max_splits > 2) {
+            problem_splits.push_back(detail::Splits{2});
+          }
+          if (max_splits > 3) {
+            problem_splits.push_back(detail::Splits{3});
+          }
 
-        problem_splits.push_back(detail::Splits{max_splits});
+          problem_splits.push_back(detail::Splits{max_splits});
 
-        // Test the case in which we ask for more splits than there are K tiles
-        // in the GEMM. In this case, split-K will fall back to a splitting
-        // factor of `max_splits`.
-        problem_splits.push_back(detail::Splits{max_splits + 1});
+          // Splits beyond the number of K tiles fall back to max_splits.
+          problem_splits.push_back(detail::Splits{max_splits + 1});
+        }
         for (auto splits : problem_splits) {
           ProblemShapeType problem_size;
           if constexpr (hute::rank(ProblemShapeType{}) == 4) {

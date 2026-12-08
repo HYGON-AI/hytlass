@@ -129,6 +129,7 @@ void FilterArchitecture() {
     { "GFX906*",                      906, kMaxDevice},
     { "GFX928*",                      928, kMaxDevice},
     { "GFX936*",                      936, kMaxDevice},
+    { "GFX938*",                      938, kMaxDevice},
     { 0, 0, false }
   };
 

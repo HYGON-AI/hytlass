@@ -246,6 +246,9 @@ int main(int argc, char** argv)
     }
   }
 
+  if (errors != 0) {
+    return 1;
+  }
   std::cout << "Success." << std::endl;
 
   return 0;

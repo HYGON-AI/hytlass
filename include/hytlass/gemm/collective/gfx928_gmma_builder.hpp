@@ -35,6 +35,7 @@
 #include "hytlass/gemm/gemm.h"
 #include "hytlass/gemm/dispatch_policy.hpp"
 #include "hytlass/gemm/collective/mma_twostage.hpp"
+#include "hytlass/gemm/collective/mma_twostage_mixed_input.hpp"
 
 #include "hute/atom/mma_atom.hpp"
 #include "hute/atom/copy_atom.hpp"
@@ -461,7 +462,8 @@ template <
   class BLK_K,
   class InstructionShape_MN,
   class InstructionShape_K,
-  bool MN_MAJOR>
+  bool MN_MAJOR,
+  bool IsMixed = false>
 HUTE_HOST_DEVICE constexpr
 auto
 tiled_smem_selector()
@@ -469,27 +471,45 @@ tiled_smem_selector()
   constexpr auto BLK_MN0 = size<0>(BLK_MN{});
   constexpr auto BLK_K0  = size<0>(BLK_K{});
 
-  static_assert(BLK_MN0 % 32 == 0, "BLK_MN0 must be a multiple of 32.");
-  if constexpr (is_same_v<ElementType, float> || is_same_v<ElementType, tfloat32_t>) {
-    if constexpr (BLK_MN0 % 32 == 0) {
-      return composition(Swizzle<3, 2, 3>{}, Layout<Shape<_32, _8>, Stride<_1, _32>>{});
+  if constexpr (IsMixed) {
+    using ShapeMNK = Shape<Int<BLK_MN0>, Int<BLK_K0>>;
+    if constexpr (MN_MAJOR) {
+      return Layout<ShapeMNK, Stride<_1, Int<BLK_MN0>>>{};
+    } else {
+      return Layout<ShapeMNK, Stride<Int<BLK_K0>, _1>>{};
     }
-  }
-  else if constexpr (is_same_v<ElementType, half_t> || is_same_v<ElementType, bfloat16_t>) {
-    return smem_layout_selector_f16<BLK_MN, BLK_K, InstructionShape_MN, InstructionShape_K, MN_MAJOR>();
-  }
-  else if constexpr (is_same_v<ElementType, int8_t> || is_same_v<ElementType, uint8_t>) {
-    return smem_layout_selector_i8<BLK_MN, BLK_K, InstructionShape_MN, InstructionShape_K, MN_MAJOR>();
   } else {
-    static_assert(sizeof(ElementType) == 0, "Unsupported type to inference SmemLayout.");
+    static_assert(BLK_MN0 % 32 == 0, "BLK_MN0 must be a multiple of 32.");
+    if constexpr (is_same_v<ElementType, float> || is_same_v<ElementType, tfloat32_t>) {
+      if constexpr (BLK_MN0 % 32 == 0) {
+        return composition(Swizzle<3, 2, 3>{}, Layout<Shape<_32, _8>, Stride<_1, _32>>{});
+      }
+    }
+    else if constexpr (is_same_v<ElementType, half_t> || is_same_v<ElementType, bfloat16_t>) {
+      return smem_layout_selector_f16<BLK_MN, BLK_K, InstructionShape_MN, InstructionShape_K, MN_MAJOR>();
+    }
+    else if constexpr (is_same_v<ElementType, int8_t> || is_same_v<ElementType, uint8_t>) {
+      return smem_layout_selector_i8<BLK_MN, BLK_K, InstructionShape_MN, InstructionShape_K, MN_MAJOR>();
+    } else {
+      static_assert(sizeof(ElementType) == 0, "Unsupported type to inference SmemLayout.");
+    }
   }
 }
 
-template <class ElementType, class InstructionShape_MN, class InstructionShape_K, GemmLayout Layout, bool kMNMajor>
+template <class ElementType, class InstructionShape_MN,
+          class InstructionShape_K, GemmLayout Layout, bool kMNMajor,
+          bool IsMixed = false>
 HUTE_HOST_DEVICE constexpr
 auto
 ds_read_selector() {
-  if constexpr (is_same_v<ElementType, half_t> || is_same_v<ElementType, bfloat16_t>) {
+  if constexpr (IsMixed) {
+    if constexpr (!kMNMajor && InstructionShape_MN{} == 16 &&
+                  InstructionShape_K{} == 16 && sizeof(ElementType) <= 2) {
+      return UniversalCopy<hute::uint_byte_t<4 * sizeof(ElementType)>>{};
+    } else {
+      return UniversalCopy<ElementType>{};
+    }
+  } else if constexpr (is_same_v<ElementType, half_t> || is_same_v<ElementType, bfloat16_t>) {
     return ds_read_selector_f16<InstructionShape_MN, InstructionShape_K, Layout, kMNMajor>();
   } else if constexpr (is_same_v<ElementType, float> || is_same_v<ElementType, tfloat32_t>) {
     return UniversalCopy<float>{};
@@ -504,11 +524,26 @@ ds_read_selector() {
 /////////////////////////////////////////////////////////////////////////////////////////////////
 
 // MainloopDispatch
+namespace detail {
+template <class StageCountType>
+struct TwoStageCount {
+  static constexpr int stages = StageCountType::value;
+  static constexpr int carveout = 0;
+};
+
+template <int Bytes>
+struct TwoStageCount<StageCountAutoCarveout<Bytes>> {
+  static constexpr int stages = 2;
+  static constexpr int carveout = Bytes;
+};
+
+} // namespace detail
+
 template <
-  class ElementA,
+  class ElementA_,
   class GmemLayoutA,
   int AlignmentA,
-  class ElementB,
+  class ElementB_,
   class GmemLayoutB,
   int AlignmentB,
   class ElementAccumulator,
@@ -522,10 +557,10 @@ template <
 struct CollectiveBuilder<
     arch::Gfx928,
     arch::OpClassTensorOp,
-    ElementA,
+    ElementA_,
     GmemLayoutA,
     AlignmentA,
-    ElementB,
+    ElementB_,
     GmemLayoutB,
     AlignmentB,
     ElementAccumulator,
@@ -544,12 +579,66 @@ struct CollectiveBuilder<
   static_assert(is_static<ClusterShape_MNK>::value);
 
   using TileShape = TileShape_MNK;
+  using OperandTupleA = conditional_t<is_tuple<ElementA_>::value, ElementA_, tuple<ElementA_>>;
+  using OperandTupleB = conditional_t<is_tuple<ElementB_>::value, ElementB_, tuple<ElementB_>>;
+  static_assert(tuple_size_v<OperandTupleA> >= 1 && tuple_size_v<OperandTupleA> <= 3 &&
+                tuple_size_v<OperandTupleB> >= 1 && tuple_size_v<OperandTupleB> <= 3,
+                "An operand tuple holds the raw type and optional scale and zero.");
+  static_assert(!(is_tuple<ElementA_>::value && is_tuple<ElementB_>::value),
+                "At most one GEMM operand can be an element tuple.");
+  using ElementA = detail::deduce_mixed_width_dtype_t<0, ElementA_>;
+  using ElementB = detail::deduce_mixed_width_dtype_t<0, ElementB_>;
+  using ScaleA = detail::deduce_mixed_width_dtype_t<1, ElementA_>;
+  using ScaleB = detail::deduce_mixed_width_dtype_t<1, ElementB_>;
+  using ZeroA = detail::deduce_mixed_width_dtype_t<2, ElementA_>;
+  using ZeroB = detail::deduce_mixed_width_dtype_t<2, ElementB_>;
+  static_assert(is_void_v<ZeroA> || is_same_v<ZeroA, ScaleA>,
+                "An additive zero requires a scale of the same type.");
+  static_assert(is_void_v<ZeroB> || is_same_v<ZeroB, ScaleB>,
+                "An additive zero requires a scale of the same type.");
 
-  static constexpr bool IsArrayOfPointersGemm = (hute::is_same_v<KernelScheduleType, KernelPtrArraySpecialized>);
+  static constexpr bool HasScale = !is_void_v<ScaleA> || !is_void_v<ScaleB>;
+  static constexpr bool NativeInteger = !HasScale && is_same_v<ElementA, ElementB> &&
+      detail::is_mixed_input_integer_v<ElementA> &&
+      is_same_v<ElementAccumulator, int32_t>;
+  static constexpr bool NativeFloat = !HasScale &&
+      is_same_v<ElementA, float> && is_same_v<ElementB, float>;
+  static_assert(NativeInteger || is_same_v<ElementAccumulator, float>,
+                "INT32 accumulation requires matching raw int8 or uint8 "
+                "operands without scale. Floating MMA requires FP32 accumulation.");
 
-  using DispatchPolicy = hute::conditional_t<IsArrayOfPointersGemm,
-    MainloopDispatchPtrArray<StageCountType::value, arch::Gfx928, ClusterShape_MNK, KernelScheduleType>,
-    MainloopDispatch<StageCountType::value, arch::Gfx928, ClusterShape_MNK, KernelScheduleType>>;
+  // Two-Stage MMAC takes a common operand type after register conversion.
+  static constexpr bool HasBf16 =
+      is_same_v<ElementA, bfloat16_t> || is_same_v<ElementB, bfloat16_t>;
+  static constexpr bool UseTf32 =
+      is_same_v<ElementA, tfloat32_t> || is_same_v<ElementB, tfloat32_t> ||
+      (HasBf16 && (is_same_v<ElementA, half_t> || is_same_v<ElementB, half_t>));
+  using ElementMma = conditional_t<
+      NativeInteger || NativeFloat, ElementA,
+      conditional_t<UseTf32, tfloat32_t,
+                    conditional_t<HasBf16, bfloat16_t, half_t>>>;
+  using ElementAMma = ElementMma;
+  using ElementBMma = ElementMma;
+  static constexpr bool IsMixedInput = HasScale ||
+      !is_same_v<ElementA, ElementAMma> || !is_same_v<ElementB, ElementBMma>;
+
+  static_assert(NativeFloat ||
+      ((detail::is_mixed_input_integer_v<ElementA> ||
+        detail::is_mixed_input_fp8_v<ElementA> ||
+        is_same_v<ElementA, half_t> || is_same_v<ElementA, bfloat16_t> ||
+        is_same_v<ElementA, tfloat32_t>) &&
+       (detail::is_mixed_input_integer_v<ElementB> ||
+        detail::is_mixed_input_fp8_v<ElementB> ||
+        is_same_v<ElementB, half_t> || is_same_v<ElementB, bfloat16_t> ||
+        is_same_v<ElementB, tfloat32_t>)),
+      "Unsupported raw GEMM operand type.");
+
+  static constexpr bool IsArrayOfPointersGemm =
+      is_same_v<KernelScheduleType, KernelPtrArraySpecialized>;
+
+  using StageConfig = detail::TwoStageCount<StageCountType>;
+  static constexpr int kStages = StageConfig::stages;
+  static_assert(kStages == 2, "Two-Stage supports exactly two pipeline stages.");
 
   using AtomLayoutMNK = Layout<Shape<decltype(hute::get<0>(WarpShape_MNK{})),decltype(hute::get<1>(WarpShape_MNK{})),decltype(hute::get<2>(WarpShape_MNK{}))>>;
 
@@ -569,40 +658,54 @@ struct CollectiveBuilder<
   static constexpr auto GemmLayoutType =
       hytlass::detail::get_gemm_layout<TagToStrideA_t<GmemLayoutA>, TagToStrideB_t<GmemLayoutB>, IsGroupedGemmKernel>();
 
+  static_assert(!IsMixedInput ||
+                    ((is_same_v<KernelScheduleType, KernelMultistage> ||
+                      (IsArrayOfPointersGemm && IsGroupedGemmKernel))),
+                "IsMixed Two-Stage requires dense or grouped dispatch.");
+
   using TiledMma = decltype(hute::make_tiled_mma(detail::mmac_op_selector<
-      ElementA, ElementB, ElementAccumulator, TileShape_MNK, InstructionShape_MNK, GemmLayoutType>(), AtomLayoutMNK{}));
+      ElementAMma, ElementBMma, ElementAccumulator, TileShape_MNK,
+      InstructionShape_MNK, IsMixedInput ? detail::GemmLayout::TN
+                                            : GemmLayoutType>(),
+      AtomLayoutMNK{}));
 
-  static constexpr uint32_t blockSize = hute::size(TiledMma{});
+  using DispatchPolicy = conditional_t<IsMixedInput,
+      MainloopTwoStageMixedInput<KernelScheduleType>,
+      conditional_t<IsArrayOfPointersGemm,
+          MainloopDispatchPtrArray<kStages, arch::Gfx928, ClusterShape_MNK,
+                                   KernelScheduleType>,
+          MainloopDispatch<kStages, arch::Gfx928, ClusterShape_MNK,
+                           KernelScheduleType>>>;
 
-  // A
+  static constexpr int kThreads = size(TiledMma{});
+  using TileM = decltype(size<0>(TileShape{}));
+  using TileN = decltype(size<1>(TileShape{}));
+  using TileK = decltype(size<2>(TileShape{}));
+  using AtomShape = typename TiledMma::AtomShape_MNK;
+  using AtomM = decltype(size<0>(AtomShape{}));
+  using AtomN = decltype(size<1>(AtomShape{}));
+  using AtomK = decltype(size<2>(AtomShape{}));
+
   using GmemTiledCopyA = decltype(detail::make_cp_gmem_tiled_copy<
-      blockSize, ElementA, AlignmentA, TagToStrideA_t<GmemLayoutA>,decltype(hute::get<0>(TileShape_MNK{})), decltype(hute::get<2>(TileShape_MNK{}))>());
-  // B
+      kThreads, ElementA, AlignmentA, UnderlyingStrideA, TileM, TileK>());
   using GmemTiledCopyB = decltype(detail::make_cp_gmem_tiled_copy<
-      blockSize, ElementB, AlignmentB, TagToStrideB_t<GmemLayoutB>,decltype(hute::get<1>(TileShape_MNK{})), decltype(hute::get<2>(TileShape_MNK{}))>());
-
+      kThreads, ElementB, AlignmentB, UnderlyingStrideB, TileN, TileK>());
   using SmemLayoutAtomA = decltype(detail::tiled_smem_selector<
-    ElementA, decltype(hute::get<0>(TileShape_MNK{})), decltype(hute::get<2>(TileShape_MNK{})), decltype(Instruction_M),
-    decltype(Instruction_K), MN_MajorA>());
+      ElementA, TileM, TileK, AtomM, AtomK, MN_MajorA, IsMixedInput>());
   using SmemLayoutAtomB = decltype(detail::tiled_smem_selector<
-    ElementB, decltype(hute::get<1>(TileShape_MNK{})), decltype(hute::get<2>(TileShape_MNK{})), decltype(Instruction_N),
-    decltype(Instruction_K), MN_MajorB>());
-
-  // GFX928_DS_READ_DS_M32x16_B16_ALT only support M/N major
+      ElementB, TileN, TileK, AtomN, AtomK, MN_MajorB, IsMixedInput>());
   using SmemCopyAtomA = Copy_Atom<decltype(detail::ds_read_selector<
-                                    ElementA, decltype(Instruction_M), decltype(Instruction_K), GemmLayoutType,
-                                    MN_MajorA>()), ElementA>;
+      ElementA, AtomM, AtomK, GemmLayoutType, MN_MajorA, IsMixedInput>()), ElementA>;
   using SmemCopyAtomB = Copy_Atom<decltype(detail::ds_read_selector<
-                                    ElementB, decltype(Instruction_N), decltype(Instruction_K), GemmLayoutType,
-                                    MN_MajorB>()), ElementB>;
+      ElementB, AtomN, AtomK, GemmLayoutType, MN_MajorB, IsMixedInput>()), ElementB>;
 
   // Mainloop
   using CollectiveOp = collective::CollectiveMma<
       DispatchPolicy,
       TileShape,
-      ElementA,
+      conditional_t<IsMixedInput, ElementA_, ElementA>,
       TagToStrideA_t<GmemLayoutA>,
-      ElementB,
+      conditional_t<IsMixedInput, ElementB_, ElementB>,
       TagToStrideB_t<GmemLayoutB>,
       TiledMma,
       GmemTiledCopyA, 

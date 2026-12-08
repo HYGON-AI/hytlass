@@ -45,7 +45,7 @@ add_custom_target(
 add_custom_target(
   test_unit_gemm_device_3x
   DEPENDS
-  test_unit_gemm_device_simt
+  test_unit_gemm_device_simt_3x
   test_unit_gemm_device_tensorop_gfx928_3x
   test_unit_gemm_device_tensorop_gfx928_stream_k
   test_unit_gemm_device_tensorop_alignx_gfx928
@@ -106,4 +106,40 @@ if (HYTLASS_HIPCC_MAX_ARCH GREATER_EQUAL 928)
   )
     
 endif()
+
+function(hytlass_add_gemm_3x_tests name)
+  hytlass_test_unit_add_executable(hytlass_test_unit_${name} ${ARGN})
+  add_dependencies(hytlass_test_unit_gemm_device_3x hytlass_test_unit_${name})
+  add_dependencies(test_unit_gemm_device_3x test_unit_${name})
+endfunction()
+
+foreach(arch IN ITEMS 936 938)
+  if (arch IN_LIST HYTLASS_HIPCC_ARCHS_ENABLED)
+    set(aligned_sources)
+    set(alignx_sources)
+    foreach(dtype IN ITEMS u8 s8 f8 bf8 f16 bf16 tf32 f32)
+      set(accumulator f32)
+      if (dtype STREQUAL "u8" OR dtype STREQUAL "s8")
+        set(accumulator s32)
+      endif()
+      set(stem gfx${arch}_gemm_${dtype}_${dtype}_${dtype})
+      list(APPEND aligned_sources ${stem}_tensor_op_${accumulator}.cu)
+      list(APPEND alignx_sources ${stem}_alignx_tensor_op_${accumulator}.cu)
+    endforeach()
+    hytlass_add_gemm_3x_tests(gemm_device_tensorop_gfx${arch}_3x ${aligned_sources})
+    hytlass_add_gemm_3x_tests(gemm_device_tensorop_alignx_gfx${arch} ${alignx_sources})
+  endif()
+endforeach()
+
+foreach(arch IN ITEMS 928 938)
+  if ((arch EQUAL 928 AND HYTLASS_HIPCC_MAX_ARCH GREATER_EQUAL 928) OR
+      (arch EQUAL 938 AND arch IN_LIST HYTLASS_HIPCC_ARCHS_ENABLED))
+    set(mixed_sources)
+    foreach(dtype IN ITEMS s8 u8 f8 bf8 f16 bf16 tf32)
+      list(APPEND mixed_sources
+        gfx${arch}_gemm_${dtype}_bf16_${dtype}_mixed_input_tensor_op_f32.cu)
+    endforeach()
+    hytlass_add_gemm_3x_tests(gemm_device_mixed_input_gfx${arch}_3x ${mixed_sources})
+  endif()
+endforeach()
 

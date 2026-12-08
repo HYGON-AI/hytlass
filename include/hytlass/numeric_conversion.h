@@ -38,9 +38,11 @@
 
 #if !defined(__HIPCC_RTC__)
 #include <cfenv>
+#include <cstring>
 #endif
 
 #include "hytlass/hytlass.h"
+#include "hytlass/arch/config.h"
 #include "hytlass/numeric_types.h"
 #include "hytlass/transform/thread/unary_op.h"
 
@@ -363,8 +365,8 @@ struct NumericConverter<hytlass::half_t, float, FloatRoundStyle::round_toward_ze
   #if defined(__HIP_DEVICE_COMPILE__)
     return hytlass::half_t(__float2half_rz(flt));
   #else
-    // software implementation rounds toward nearest even
-    unsigned const& s = reinterpret_cast<unsigned const &>(flt);
+    uint32_t s;
+    std::memcpy(&s, &flt, sizeof(s));
     uint16_t sign = uint16_t((s >> 16) & 0x8000);
     int32_t exp = int32_t((s >> 23) & 0xff) - 127;
     int mantissa = s & 0x7fffff;
@@ -375,15 +377,14 @@ struct NumericConverter<hytlass::half_t, float, FloatRoundStyle::round_toward_ze
       return hytlass::half_t::bitcast(sign);
     }
 
+    if (exp == 128) {
+      return hytlass::half_t::bitcast(
+          mantissa ? uint16_t(0x7fff) : uint16_t(sign | 0x7c00));
+    }
+
     if (exp > 15) {
-      if (exp == 128 && mantissa) {
-        // not a number
-        u = 0x7fff;
-      } else {
-        // overflow to infinity
-        u = sign | 0x7c00;
-      }
-      return hytlass::half_t::bitcast(u);
+      // Finite overflow rounds to the largest magnitude finite value.
+      return hytlass::half_t::bitcast(uint16_t(sign | 0x7bff));
     }
 
     if (exp >= -14) {
@@ -826,7 +827,7 @@ struct NumericArrayConverter<T, T, N, Round, Transform> {
 
 /////////////////////////////////////////////////////////////////////////////////////////////////
 
-/// Partial specialization for Array<half, 2> <= Array<float, 2>, round to nearest
+/// Convert two floats to half with round-to-nearest-even.
 template <>
 struct NumericArrayConverter<hytlass::half_t, float, 2, FloatRoundStyle::round_to_nearest> {
 
@@ -835,48 +836,103 @@ struct NumericArrayConverter<hytlass::half_t, float, 2, FloatRoundStyle::round_t
   static FloatRoundStyle const round_style = FloatRoundStyle::round_to_nearest;
 
   HYTLASS_HOST_DEVICE
-  static result_type convert(source_type const & source) {
-
-    Array<hytlass::half_t, 2> result;
-    #ifdef MIX_FP16_EPILOGUE
-      // TODO:  rtn
-      __half2 rst;
-      float s1 = source[0];
-      float s2 = source[1];
-      asm volatile(
-        "v_cvt_pkrtz_f16_f32 %0 %1 %2"
-        :"=v"(rst),"+v"(s1),"+v"(s2)
-      );
-      
-      result = reinterpret_cast<Array<hytlass::half_t, 2> &>(rst);
-    #else
-    #if defined(__HIP_DEVICE_COMPILE__)
-      float s1 = source[0];
-      float s2 = source[1];
-      __half2 rst;
-      asm volatile(
-        "v_cvt_pkrtz_f16_f32 %0 %1 %2\n\t"
-        :"+v"(rst),"+v"(s1),"+v"(s2)
-      );
-
-      result = reinterpret_cast<Array<hytlass::half_t, 2> &>(rst);
-
-    #else
-      NumericConverter<hytlass::half_t, float, round_style> convert_;
-      // NOTE: hytlass::Array<half, N> is NOT an aggregate type and
-      //  below `{}` does NOT conduct zero initialization. Below `{}` will 
-      //  conduct default initialization (calling default ctr). We use this syntax
-      //  to resolve compiler warning on uninitialized member variable.
-      result[0] = convert_(source[0]);
-      result[1] = convert_(source[1]);
-    #endif
-    #endif
+  static result_type convert(source_type const& source) {
+    NumericConverter<hytlass::half_t, float, round_style> convert_element;
+    result_type result;
+    result.clear();
+    result[0] = convert_element(source[0]);
+    result[1] = convert_element(source[1]);
     return result;
   }
 
   HYTLASS_HOST_DEVICE
   result_type operator()(source_type const &s) const {
     return convert(s);
+  }
+};
+
+/// Convert two floats to half with round-toward-zero.
+template <>
+struct NumericArrayConverter<hytlass::half_t, float, 2,
+                             FloatRoundStyle::round_toward_zero> {
+  using result_type = Array<hytlass::half_t, 2>;
+  using source_type = Array<float, 2>;
+  static FloatRoundStyle const round_style = FloatRoundStyle::round_toward_zero;
+
+  HYTLASS_HOST_DEVICE
+  static result_type convert(source_type const& source) {
+    result_type result;
+#if defined(__HIP_DEVICE_COMPILE__)
+    uint32_t packed;
+    asm("v_cvt_pkrtz_f16_f32 %0, %1, %2"
+        : "=v"(packed)
+        : "v"(source[0]), "v"(source[1]));
+    result.raw_data()[0] = packed;
+#else
+    NumericConverter<hytlass::half_t, float, round_style> convert_element;
+    result.clear();
+    result[0] = convert_element(source[0]);
+    result[1] = convert_element(source[1]);
+#endif
+    return result;
+  }
+
+  HYTLASS_HOST_DEVICE
+  result_type operator()(source_type const &s) const {
+    return convert(s);
+  }
+};
+
+/// Converts two floats to BF16 with round-to-nearest.
+template <>
+struct NumericArrayConverter<
+    hytlass::bfloat16_t,
+    float,
+    2,
+    FloatRoundStyle::round_to_nearest> {
+
+  using result_type = Array<hytlass::bfloat16_t, 2>;
+  using source_type = Array<float, 2>;
+  static FloatRoundStyle const round_style = FloatRoundStyle::round_to_nearest;
+
+  HYTLASS_HOST_DEVICE
+  static result_type convert(float source_0, float source_1) {
+#if defined(__HIP_DEVICE_COMPILE__) && defined(HYTLASS_TARGET_GFX938_ENABLED)
+    float const canonical_nan =
+        platform::bit_cast<float>(uint32_t(0x7fff0000u));
+    source_0 = source_0 == source_0
+        ? source_0
+        : canonical_nan;
+    source_1 = source_1 == source_1
+        ? source_1
+        : canonical_nan;
+    auto packed = __builtin_hcu_cvt_pk_bf16_f32(
+        source_0, source_1, false);
+    static_assert(sizeof(packed) == sizeof(result_type),
+                  "Packed BF16 conversion must produce two BF16 values.");
+    return platform::bit_cast<result_type>(packed);
+#else
+    result_type result;
+    NumericConverter<hytlass::bfloat16_t, float, round_style> convert_;
+    result[0] = convert_(source_0);
+    result[1] = convert_(source_1);
+    return result;
+#endif
+  }
+
+  HYTLASS_HOST_DEVICE
+  static result_type convert(source_type const& source) {
+    return convert(source[0], source[1]);
+  }
+
+  HYTLASS_HOST_DEVICE
+  result_type operator()(float source_0, float source_1) const {
+    return convert(source_0, source_1);
+  }
+
+  HYTLASS_HOST_DEVICE
+  result_type operator()(source_type const& source) const {
+    return convert(source);
   }
 };
 

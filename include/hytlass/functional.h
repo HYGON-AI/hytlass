@@ -41,10 +41,6 @@
 
 #include <hip/hip_runtime.h>
 
-#if defined(HYTLASS_ARCH_WMMA_ENABLED)
-#include <mma.h>
-#endif // defined(HYTLASS_ARCH_WMMA_ENABLED)
-
 #ifdef _MSC_VER
 // Provides support for alternate operators such as 'and', 'or', ...
 #include <iso646.h>

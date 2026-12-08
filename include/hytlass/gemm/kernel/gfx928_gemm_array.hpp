@@ -54,7 +54,8 @@ class GemmUniversal<
   CollectiveMainloop_,
   CollectiveEpilogue_,
   TileScheduler_,
-  hute::enable_if_t<hute::is_base_of_v<KernelPtrArraySpecialized, typename CollectiveMainloop_::DispatchPolicy::Schedule>>>
+  hute::enable_if_t<hute::is_base_of_v<KernelPtrArraySpecialized,
+      typename CollectiveMainloop_::DispatchPolicy::Schedule>>>
 {
 public:
   //
@@ -180,8 +181,30 @@ public:
 
   static bool
   can_implement(Arguments const& args) {
-    return (args.mode == GemmUniversalMode::kGrouped && rank(typename ProblemShape::UnderlyingProblemShape{}) == 3) or
-          (args.mode == GemmUniversalMode::kArray && rank(typename ProblemShape::UnderlyingProblemShape{}) == 4);
+    if constexpr (IsGroupedGemmKernel) {
+      auto const& shapes = args.problem_shape;
+      if (args.mode != GemmUniversalMode::kGrouped ||
+          hute::rank(typename ProblemShape::UnderlyingProblemShape{}) != 3 ||
+          shapes.groups() <= 0 || !shapes.problem_shapes) {
+        return false;
+      }
+      if (shapes.host_problem_shapes) {
+        for (int g = 0; g < shapes.groups(); ++g) {
+          auto [m, n, k] = shapes.get_host_problem_shape(g);
+          if (hute::size(m) <= 0 || hute::size(n) <= 0 || hute::size(k) <= 0) {
+            return false;
+          }
+        }
+      }
+      return CollectiveMainloop::can_implement(shapes, args.mainloop) &&
+             CollectiveEpilogue::can_implement(shapes, args.epilogue) &&
+             TileScheduler::can_implement(args.scheduler);
+    } else {
+      return args.mode == GemmUniversalMode::kArray &&
+             hute::rank(typename ProblemShape::UnderlyingProblemShape{}) == 4 &&
+             CollectiveMainloop::can_implement(args.problem_shape, args.mainloop) &&
+             CollectiveEpilogue::can_implement(args.problem_shape, args.epilogue);
+    }
   }
 
   static size_t 
@@ -232,13 +255,14 @@ public:
 
     TileScheduler scheduler{params.scheduler};
     auto work_tile_info = scheduler.get_current_work();
-    auto problem_shape_MNKL =
-        append<4>(params.problem_shape.get_problem_shape(work_tile_info.L_idx), Int<1>{});
+    if (!work_tile_info.is_valid_tile) {
+      return;
+    }
 
-    auto M = get<0>(problem_shape_MNKL);
-    auto N = get<1>(problem_shape_MNKL);
-    auto K = get<2>(problem_shape_MNKL);
-    auto L = get<3>(problem_shape_MNKL);
+    int current_batch = int(work_tile_info.L_idx);
+    auto problem_shape_MNKL =
+        append<4>(params.problem_shape.get_problem_shape(current_batch), Int<1>{});
+    auto const& [M, N, K, L] = problem_shape_MNKL;
 
     // Preconditions
     static_assert(hute::rank(UnderlyingStrideA{}) == 3,
@@ -253,53 +277,31 @@ public:
     // Get the appropriate blocks for this thread block -- potential for thread block locality
     int thread_idx = int(threadIdx.x);
     auto blk_shape = TileShape{};
-    const int current_l_batch = int(work_tile_info.L_idx);  
-    ElementA const* ptr_A_l = params.mainloop.ptr_A[current_l_batch];
-    ElementB const* ptr_B_l = params.mainloop.ptr_B[current_l_batch];
 
-    UnderlyingStrideA stride_a;
-    UnderlyingStrideB stride_b;
-    if constexpr (IsGroupedGemmKernel) {
-      stride_a = params.mainloop.dA[current_l_batch];
-      stride_b = params.mainloop.dB[current_l_batch];
-    } else {
-      stride_a = params.mainloop.dA;
-      stride_b = params.mainloop.dB;
-    }
-
-    Tensor mA_mkl = make_tensor(make_gmem_ptr(ptr_A_l), make_shape(M, K, 1), stride_a);
-    Tensor mB_nkl = make_tensor(make_gmem_ptr(ptr_B_l), make_shape(N, K, 1), stride_b);
-
+    typename CollectiveMainloop::GroupParams group_params =
+        CollectiveMainloop::get_group_params(problem_shape_MNKL, params.mainloop, current_batch);
+    Tensor mA_mkl = make_tensor(make_gmem_ptr(group_params.ptr_A), make_shape(M, K, 1), group_params.dA);
+    Tensor mB_nkl = make_tensor(make_gmem_ptr(group_params.ptr_B), make_shape(N, K, 1), group_params.dB);
     Tensor gA_mkl = local_tile(mA_mkl, blk_shape, make_coord(_, _, _), Step<_1, X, _1>{});
     Tensor gB_nkl = local_tile(mB_nkl, blk_shape, make_coord(_, _, _), Step<X, _1, _1>{});
 
-    // Allocate the tiled_mma and the accumulators for the (M,N) blk_shape
     TiledMma tiled_mma;
     Tensor accumulators = partition_fragment_C(tiled_mma, take<0, 2>(blk_shape));  // (MMA,MMA_M,MMA_N)
-
-    int current_batch = current_l_batch;
-
+    
+    CollectiveMainloop collective_mma;
+    
     while (work_tile_info.is_valid_tile) {
       clear(accumulators);
 
       int l_batch = int(work_tile_info.L_idx);
-
-      // Reset tensor locations if batch changed
       if (l_batch != current_batch) {
-        ptr_A_l = params.mainloop.ptr_A[l_batch];
-        ptr_B_l = params.mainloop.ptr_B[l_batch];
+        problem_shape_MNKL =
+            append<4>(params.problem_shape.get_problem_shape(l_batch), Int<1>{});
+        group_params = CollectiveMainloop::get_group_params(
+            problem_shape_MNKL, params.mainloop, l_batch);
 
-        if constexpr (IsGroupedGemmKernel) {
-          stride_a = params.mainloop.dA[l_batch];
-          stride_b = params.mainloop.dB[l_batch];
-        } else {
-          stride_a = params.mainloop.dA;
-          stride_b = params.mainloop.dB;
-        }
-
-        mA_mkl = make_tensor(make_gmem_ptr(ptr_A_l), make_shape(M, K, 1), stride_a);
-        mB_nkl = make_tensor(make_gmem_ptr(ptr_B_l), make_shape(N, K, 1), stride_b);
-
+        mA_mkl = make_tensor(make_gmem_ptr(group_params.ptr_A), make_shape(M, K, 1), group_params.dA);
+        mB_nkl = make_tensor(make_gmem_ptr(group_params.ptr_B), make_shape(N, K, 1), group_params.dB);
         gA_mkl = local_tile(mA_mkl, blk_shape, make_coord(_, _, _), Step<_1, X, _1>{});
         gB_nkl = local_tile(mB_nkl, blk_shape, make_coord(_, _, _), Step<X, _1, _1>{});
 
@@ -327,8 +329,20 @@ public:
 
       auto residue_mnk = make_tuple(m_max_coord, n_max_coord, k_residue);
 
-      // Perform the collective scoped MMA
-      CollectiveMainloop collective_mma;
+      if constexpr (is_same_v<DispatchPolicy, MainloopTwoStageMixedInput<KernelPtrArraySpecialized>>) {
+        collective_mma(
+          accumulators,
+          gA,
+          gB,
+          accumulators,
+          k_tile_iter, work_k_tile_count,
+          residue_mnk,
+          thread_idx,
+          smem_buf,
+          group_params.scaling,
+          make_coord(m_coord, n_coord, _, 0)
+        );
+      } else {
         collective_mma(
           accumulators,
           gA,
@@ -339,6 +353,7 @@ public:
           thread_idx,
           smem_buf
         );
+      }
 
       TileScheduler::template fixup<MaxThreadsPerBlock>(params.scheduler, work_tile_info, accumulators);
 

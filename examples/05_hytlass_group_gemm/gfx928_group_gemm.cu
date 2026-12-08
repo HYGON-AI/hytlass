@@ -1525,7 +1525,8 @@ int main(int argc, char const **args) {
 
   TestbedBatched<GemmBatched> testbed_batched(options);
   Result result = testbed_batched.profile();
-  if (result.error) {
+  if (result.error != hipSuccess || result.status != hytlass::Status::kSuccess ||
+      !result.passed) {
     return 1;
   }
 
@@ -1547,7 +1548,8 @@ int main(int argc, char const **args) {
         }
     }
 
-    if (result.error != hipSuccess) {
+    if (result.error != hipSuccess || result.status != hytlass::Status::kSuccess ||
+        !result.passed) {
       return 1;
     }
 

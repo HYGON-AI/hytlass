@@ -1,5 +1,4 @@
 # Copyright (c) 2023 - 2025 Hygon Information Technology Co., Ltd. All rights reserved.
-# Copyright (c) 2017 - 2024 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # Redistribution and use in source and binary forms, with or without
@@ -80,6 +79,14 @@ function(hytlass_example_add_executable NAME)
 
 endfunction()
 
+option(HYTLASS_EXAMPLES_MIXED_DTYPE_ONLY
+  "Configure only the independent public mixed dtype GEMM examples" OFF)
+if(HYTLASS_EXAMPLES_MIXED_DTYPE_ONLY)
+  add_subdirectory(23_mixed_dtype_gemm)
+  add_subdirectory(24_mixed_dtype_grouped_gemm)
+  return()
+endif()
+
 foreach(EXAMPLE
         00_hytlass_basic_gemm
         01_hytlass_serial_splitk_gemm
@@ -100,6 +107,12 @@ foreach(EXAMPLE
         16_hytlass_gemm_softmax
   17_ell_block_sparse_gemm
   18_gemm_with_abs_max
+  19_hute_direct_to_lds
+  20_hute_matrix_load
+  21_hute_warp_specialized_fp8_gemm
+  22_moe_gemm
+  23_mixed_dtype_gemm
+  24_mixed_dtype_grouped_gemm
   hute
   )
 

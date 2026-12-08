@@ -1,4 +1,3 @@
-#include "hip/hip_runtime.h"
 /***************************************************************************************************
  * Copyright (c) 2023 - 2025 Hygon Information Technology Co., Ltd. All rights reserved.
  * SPDX-License-Identifier: BSD-3-Clause
@@ -32,6 +31,7 @@
 #pragma once
 
 #include <hute/config.hpp>
+#include <hute/arch/config.hpp>
 
 #include <hute/arch/mma.hpp>
 
@@ -52,7 +52,7 @@ struct GFX926_16x16x4_F32F32F32F32_NT
       float const& b0,
       float const& c0, float const& c1, float const& c2, float const& c3)
   {
-#if defined(__gfx926__) && defined(__HIPCC__)
+#if defined(HUTE_ARCH_MMA_GFX926_ENABLED)
     v4f c;
     c.x = c0;
     c.y = c1;
@@ -87,7 +87,7 @@ struct GFX926_32x32x4_F32F32F32F32_NT
       float const& b0, float const& b1,
       float const& c0, float const& c1)
   {
-
+    HUTE_INVALID_CONTROL_PATH("GFX926 32x32 MMAC is not implemented");
   }
 };
 
@@ -107,7 +107,7 @@ struct GFX926_64x64x4_F32F32F32F32_NT
       float const& b0, float const& b1, float const& b2, float const& b3,
       float const& c0, float const& c1, float const& c2, float const& c3)
   {
-
+    HUTE_INVALID_CONTROL_PATH("GFX926 64x64 MMAC is not implemented");
   }
 };
 

@@ -30,5 +30,6 @@ hytlass_test_unit_add_executable(
   hytlass_test_unit_hute_gfx928
   vectorization_auto.cu
   ds_read_m.cu
+  buffer_load.cu
   mma_composed.cu
 )

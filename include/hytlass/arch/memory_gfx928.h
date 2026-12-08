@@ -31,6 +31,7 @@
 #pragma once
 
 #include "hytlass/array.h"
+#include "hytlass/arch/config.h"
 #include "hytlass/layout/matrix.h"
 #include "hute/arch/util.hpp"
 #include "hytlass/arch/mma_gfx928.h"
@@ -49,7 +50,7 @@ void ds_read(void const* ptr, __uint128_t& D);
 template<>
 HYTLASS_DEVICE
 void ds_read<float>(void const* ptr, __uint128_t& D) {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__))
+  #if defined(HYTLASS_ARCH_DS_READ_M_GFX928_ENABLED)
     v4f _d;
     _d = __builtin_hcu_ds_read_m32x8f32((float *)ptr, short(0));
     __uint128_t* fd = reinterpret_cast<__uint128_t*>(&_d);
@@ -65,7 +66,7 @@ void ds_read<float>(void const* ptr, __uint128_t& D) {
 template<>
 HYTLASS_DEVICE
 void ds_read<hytlass::tfloat32_t>(void const* ptr, __uint128_t& D) {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__))
+  #if defined(HYTLASS_ARCH_DS_READ_M_GFX928_ENABLED)
     v4f _d;
     _d = __builtin_hcu_ds_read_m32x8f32((float *)ptr, short(0));
     __uint128_t* fd = reinterpret_cast<__uint128_t*>(&_d);
@@ -81,7 +82,7 @@ void ds_read<hytlass::tfloat32_t>(void const* ptr, __uint128_t& D) {
 template<>
 HYTLASS_DEVICE
 void ds_read<hytlass::half_t>(void const* ptr, __uint128_t& D) {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__))
+  #if defined(HYTLASS_ARCH_DS_READ_M_GFX928_ENABLED)
     __fp16x8_t _d;
     _d = __builtin_hcu_ds_read_m32x16f16((__fp16 *)ptr, short(0));
     __uint128_t* fd = reinterpret_cast<__uint128_t*>(&_d);
@@ -97,7 +98,7 @@ void ds_read<hytlass::half_t>(void const* ptr, __uint128_t& D) {
 template<>
 HYTLASS_DEVICE
 void ds_read<hytlass::bfloat16_t>(void const* ptr, __uint128_t& D) {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__))
+  #if defined(HYTLASS_ARCH_DS_READ_M_GFX928_ENABLED)
     __fp16x8_t _d;
     _d = __builtin_hcu_ds_read_m32x16f16((__fp16 *)ptr, short(0));
     __uint128_t* fd = reinterpret_cast<__uint128_t*>(&_d);
@@ -113,7 +114,7 @@ void ds_read<hytlass::bfloat16_t>(void const* ptr, __uint128_t& D) {
 template<>
 HYTLASS_DEVICE
 void ds_read<int8_t>(void const* ptr, __uint128_t& D) {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__))
+  #if defined(HYTLASS_ARCH_DS_READ_M_GFX928_ENABLED)
     __i8x16_t _d;
     _d = __builtin_hcu_ds_read_m32x32i8((int *)ptr, short(0));
     __uint128_t* fd = reinterpret_cast<__uint128_t*>(&_d);
@@ -129,7 +130,7 @@ void ds_read<int8_t>(void const* ptr, __uint128_t& D) {
 template<>
 HYTLASS_DEVICE
 void ds_read<uint8_t>(void const* ptr, __uint128_t& D) {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__))
+  #if defined(HYTLASS_ARCH_DS_READ_M_GFX928_ENABLED)
     __i8x16_t _d;
     _d = __builtin_hcu_ds_read_m32x32u8((int *)ptr, short(0));
     __uint128_t* fd = reinterpret_cast<__uint128_t*>(&_d);

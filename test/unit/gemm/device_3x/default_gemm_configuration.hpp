@@ -250,7 +250,7 @@ struct DefaultGemmConfigurationToHytlass3Types<
   >;
 
   // Epilogue
-  using CollectiveEpilogue = epilogue::collective::Epilogue<
+  using CollectiveEpilogue = epilogue::collective::DefaultVectorizedEpilogue<
     TagToStrideC_t<LayoutC>,
     TagToStrideC_t<LayoutC>,
     epilogue::thread::LinearCombination<float, 1, float, float>,
@@ -408,7 +408,7 @@ struct DefaultGemmConfigurationToHytlass3Types<
   >;
 
   // Epilogue
-  using CollectiveEpilogue = epilogue::collective::Epilogue<
+  using CollectiveEpilogue = epilogue::collective::DefaultVectorizedEpilogue<
     TagToStrideC_t<LayoutC>,
     TagToStrideC_t<LayoutC>,
     epilogue::thread::LinearCombination<float, 4, float, float>,
@@ -498,7 +498,7 @@ struct DefaultGemmConfigurationToHytlass3Types<
     GmemTiledCopyB, SmemLayoutAtomB, SmemCopyAtomB, hute::identity   // B
   >;
 
-  using CollectiveEpilogue = epilogue::collective::Epilogue<
+  using CollectiveEpilogue = epilogue::collective::DefaultVectorizedEpilogue<
     TagToStrideC_t<LayoutC>,
     TagToStrideC_t<LayoutC>,
     epilogue::thread::LinearCombination<int32_t, 1, int32_t, int32_t>,

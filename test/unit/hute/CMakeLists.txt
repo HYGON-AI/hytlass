@@ -49,3 +49,11 @@ add_custom_target(
   test_unit_hute_gfx928
   test_unit_hute_msvc_compilation
   )
+
+foreach(arch IN ITEMS 936 938)
+  if (arch IN_LIST HYTLASS_HIPCC_ARCHS_ENABLED)
+    add_subdirectory(gfx${arch})
+    add_dependencies(hytlass_test_unit_hute hytlass_test_unit_hute_gfx${arch})
+    add_dependencies(test_unit_hute test_unit_hute_gfx${arch})
+  endif()
+endforeach()

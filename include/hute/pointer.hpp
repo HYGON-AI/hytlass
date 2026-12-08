@@ -41,6 +41,7 @@
 #include <hute/container/array_subbyte.hpp>
 
 #include <hute/pointer_base.hpp>
+#include <hute/pointer_mubuf.hpp>
 #include <hute/pointer_swizzle.hpp>
 namespace hute
 {
@@ -225,9 +226,9 @@ struct rmem_ptr : iter_adaptor<P, rmem_ptr<P>> {
 
 // Anything that is not gmem or smem is rmem
 template <class T, class = void>
-struct is_rmem : bool_constant<not (is_gmem<T>::value || is_smem<T>::value)> {};
+struct is_rmem : bool_constant<!(is_gmem<T>::value || is_smem<T>::value || is_mubuf<T>::value)> {};
 template <class P>
-struct is_rmem<rmem_ptr<P>> : true_type {};
+struct is_rmem<rmem_ptr<P>> : bool_constant<!is_mubuf<P>::value> {};
 template <class P>
 constexpr bool is_rmem_v = is_rmem<P>::value;
 

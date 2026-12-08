@@ -33,6 +33,7 @@
 
 #include "hytlass/hytlass.h"
 #include "hytlass/gemm/dispatch_policy.hpp"
+#include "hytlass/detail/layout.hpp"
 
 #include "hute/algorithm/functional.hpp"
 #include "hute/atom/mma_atom.hpp"
@@ -93,6 +94,12 @@ struct CollectiveMma<
   using ElementAccumulator = typename TiledMma::ValTypeC;
   using GmemTiledCopyA = GmemTiledCopyA_;
   using GmemTiledCopyB = GmemTiledCopyB_;
+  static constexpr int kAlignmentA =
+      hytlass::detail::get_alignment_count_from_gmem_tiled_copy<
+          GmemTiledCopyA, ElementA>();
+  static constexpr int kAlignmentB =
+      hytlass::detail::get_alignment_count_from_gmem_tiled_copy<
+          GmemTiledCopyB, ElementB>();
   using SmemLayoutAtomA = SmemLayoutAtomA_;
   using SmemLayoutAtomB = SmemLayoutAtomB_;
   using SmemCopyAtomA = SmemCopyAtomA_;
@@ -144,6 +151,17 @@ struct CollectiveMma<
   to_underlying_arguments(ProblemShape const& _, Arguments const& args, void* workspace) {
     (void) workspace;
     return args;
+  }
+
+  template <class ProblemShape>
+  static bool can_implement(ProblemShape const& problem_shape,
+                            Arguments const& args) {
+    auto [m, n, k, l] = append<4>(problem_shape, _1{});
+    return hytlass::detail::check_alignment<kAlignmentA>(
+               make_shape(m, k, l), args.dA) &&
+           hytlass::detail::check_alignment<kAlignmentB>(
+               make_shape(n, k, l), args.dB) &&
+           hytlass::detail::check_tileshape(problem_shape, TileShape{});
   }
 
   /// Perform a threadblock-scoped matrix multiply-accumulate
@@ -350,6 +368,12 @@ struct CollectiveMma<
   using ElementAccumulator = typename TiledMma::ValTypeC;
   using GmemTiledCopyA = GmemTiledCopyA_;
   using GmemTiledCopyB = GmemTiledCopyB_;
+  static constexpr int kAlignmentA =
+      hytlass::detail::get_alignment_count_from_gmem_tiled_copy<
+          GmemTiledCopyA, ElementA>();
+  static constexpr int kAlignmentB =
+      hytlass::detail::get_alignment_count_from_gmem_tiled_copy<
+          GmemTiledCopyB, ElementB>();
   using SmemLayoutAtomA = SmemLayoutAtomA_;
   using SmemLayoutAtomB = SmemLayoutAtomB_;
   using SmemCopyAtomA = SmemCopyAtomA_;
@@ -401,6 +425,16 @@ struct CollectiveMma<
   to_underlying_arguments(ProblemShape const& _, Arguments const& args, void* workspace) {
     (void) workspace;
     return args;
+  }
+
+  template <class ProblemShape>
+  static bool can_implement(ProblemShape const& problem_shape,
+                            Arguments const& args) {
+    auto [m, n, k, l] = append<4>(problem_shape, _1{});
+    return hytlass::detail::check_alignment<kAlignmentA>(
+               make_shape(m, k, l), args.dA) &&
+           hytlass::detail::check_alignment<kAlignmentB>(
+               make_shape(n, k, l), args.dB);
   }
 
   /// Perform a threadblock-scoped matrix multiply-accumulate
@@ -678,6 +712,8 @@ struct CollectiveMma<
       SmemCopyAtomB_,
       TransformB_>;
       
+  using DispatchPolicy = MainloopDispatchPtrArray<
+      2, ArchTag_, ClusterShape_, KernelSchedule_>;
   using StrideA = StrideA_;
   using StrideB = StrideB_;
   using UnderlyingStrideA = hute::remove_pointer_t<StrideA>;  
@@ -693,14 +729,61 @@ struct CollectiveMma<
   };
 
   using Params = Arguments;
+  struct GroupParams {
+    ElementA_ const* ptr_A;
+    UnderlyingStrideA dA;
+    ElementB_ const* ptr_B;
+    UnderlyingStrideB dB;
+  };
 
   CollectiveMma() = default;
 
   template <class ProblemShape>
-  static constexpr Params
-  to_underlying_arguments(ProblemShape const& _, Arguments const& args, void* workspace) {
-    (void) workspace;
+  static bool can_implement(ProblemShape const& shape, Arguments const& args) {
+    if (!args.ptr_A || !args.ptr_B) {
+      return false;
+    }
+    if constexpr (std::is_pointer_v<StrideA> && std::is_pointer_v<StrideB>) {
+      if (!args.dA || !args.dB) {
+        return false;
+      }
+      if (shape.host_problem_shapes) {
+        for (int i = 0; i < shape.groups(); ++i) {
+          auto [m, n, k] = shape.get_host_problem_shape(i);
+          if (!hytlass::detail::check_alignment<Base::kAlignmentA>(
+                  make_shape(m, k, _1{}), UnderlyingStrideA{}) ||
+              !hytlass::detail::check_alignment<Base::kAlignmentB>(
+                  make_shape(n, k, _1{}), UnderlyingStrideB{})) {
+            return false;
+          }
+        }
+      }
+      return true;
+    } else {
+      auto [m, n, k, l] = shape.get_host_problem_shape();
+      return hytlass::detail::check_alignment<Base::kAlignmentA>(
+                 make_shape(m, k, _1{}), args.dA) &&
+             hytlass::detail::check_alignment<Base::kAlignmentB>(
+                 make_shape(n, k, _1{}), args.dB);
+    }
+  }
+
+  template <class ProblemShape>
+  static constexpr Params to_underlying_arguments(
+      ProblemShape const&, Arguments const& args, void*) {
     return args;
+  }
+
+  template <class ProblemShape>
+  HYTLASS_DEVICE static GroupParams get_group_params(
+      ProblemShape const&, Params const& params, int group_idx) {
+    if constexpr (std::is_pointer_v<StrideA>) {
+      return {params.ptr_A[group_idx], params.dA[group_idx],
+              params.ptr_B[group_idx], params.dB[group_idx]};
+    } else {
+      return {params.ptr_A[group_idx], params.dA,
+              params.ptr_B[group_idx], params.dB};
+    }
   }
 };
 

@@ -31,6 +31,7 @@
  **************************************************************************************************/
 #pragma once
 
+#include "hytlass/arch/mma.h"
 #include "hytlass/detail/dependent_false.hpp"
 #include "hytlass/epilogue/fusion/callbacks.hpp"
 

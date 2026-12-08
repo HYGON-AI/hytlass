@@ -39,6 +39,7 @@
 #pragma once
 
 #include <fstream>
+#include <sstream>
 
 #include "../../common/hytlass_unit_test.h"
 #include "hytlass/hytlass.h"
@@ -59,8 +60,6 @@
 
 #include "hytlass/core_io.h"
 #include "hytlass/util/tensor_view_io.h"
-
-#include "../cache_testbed_output.h"
 
 namespace test {
 namespace conv {

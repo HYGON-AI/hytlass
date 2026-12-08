@@ -65,10 +65,6 @@
 
 #include "hytlass/layout/permute.h"
 
-#if defined(HYTLASS_ARCH_WMMA_ENABLED)
-#include "hytlass/epilogue/threadblock/default_epilogue_wmma_tensor_op.h"
-#endif //HYTLASS_ARCH_WMMA_ENABLED
-
 ////////////////////////////////////////////////////////////////////////////////
 
 namespace hytlass {

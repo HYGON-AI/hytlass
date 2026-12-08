@@ -35,6 +35,7 @@
 #include "hytlass/layout/tensor.h"
 #include "hytlass/numeric_types.h"
 
+#include "hute/arch/copy.hpp"
 #include "hute/layout.hpp"
 #include "hute/util/type_traits.hpp"
 ////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -313,6 +314,10 @@ get_alignment_count_from_gmem_tiled_copy() {
     return 0;
   }
 
+  else if constexpr (hute::detail::is_mls_copy_engine_v<GmemTiledCopy>) {
+    return GmemTiledCopy::kGmemAlignmentBytes / sizeof(Element);
+  }
+
   else {
       // TiledCopy holds the alignment count directly in its TiledShape_MN
     return GmemTiledCopy::NumValSrc;
@@ -337,6 +342,15 @@ check_alignment(Shape const & shape, Stride const & stride) {
   return is_major<0>(stride)
     ? get_contiguous_shape(hute::get<0>(shape), hute::get<0>(stride)) % Alignment == 0
     : get_contiguous_shape(hute::get<1>(shape), hute::get<1>(stride)) % Alignment == 0;
+}
+
+// Check that the M, N and K modes are divisible by the tile shape.
+template <class ProblemShape, class TileShape>
+HYTLASS_HOST_DEVICE constexpr bool
+check_tileshape(ProblemShape const& problem, TileShape const& tile) {
+  return hute::size<0>(problem) % hute::size<0>(tile) == 0 &&
+         hute::size<1>(problem) % hute::size<1>(tile) == 0 &&
+         hute::size<2>(problem) % hute::size<2>(tile) == 0;
 }
 
 // Check if tensor shape satisfies a given major alignment

@@ -34,8 +34,10 @@
 #include "hytlass/arch/mmac_gfx9.h"
 
 #include <hute/config.hpp>
+#include <hute/arch/config.hpp>
 
 #include <hute/arch/mma.hpp>
+#include <hytlass/array.h>
 
 
 namespace hute
@@ -56,7 +58,7 @@ namespace hute
         float const& c0, float const& c1, float const& c2, float const& c3)
     {
       // printf("a:%f %f b:%f %f\n",a0,a1,b0,b1);
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+      #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
           v4f c;
           v4f d;
           c.x = c0;
@@ -76,6 +78,9 @@ namespace hute
           d1 = d.y;
           d2 = d.z;
           d3 = d.w;
+      #else
+        HUTE_INVALID_CONTROL_PATH(
+            "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
       #endif
     }
   };
@@ -95,7 +100,7 @@ namespace hute
         float const& b0, float const& b1,
         float const& c0, float const& c1, float const& c2, float const& c3)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+      #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
           v4f c;
           v4f d;
           c.x = c0;
@@ -116,6 +121,9 @@ namespace hute
           d1 = d.y;
           d2 = d.z;
           d3 = d.w;
+      #else
+        HUTE_INVALID_CONTROL_PATH(
+            "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
       #endif
     }
   };
@@ -135,7 +143,7 @@ namespace hute
         half_t const& b0, half_t const& b1,half_t const& b2, half_t const& b3,
         float const& c0, float const& c1, float const& c2, float const& c3)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+      #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
         v4f c;
         v4f d;
         c.x = c0;
@@ -154,6 +162,9 @@ namespace hute
         d1 = d.y;
         d2 = d.z;
         d3 = d.w;
+      #else
+        HUTE_INVALID_CONTROL_PATH(
+            "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
       #endif
     }
   
@@ -173,7 +184,7 @@ namespace hute
         half_t const& b0, half_t const& b1,half_t const& b2, half_t const& b3,
         float const& c0, float const& c1, float const& c2, float const& c3)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+      #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
         v4f c;
         v4f d;
         c.x = c0;
@@ -190,6 +201,9 @@ namespace hute
         d1 = d.y;
         d2 = d.z;
         d3 = d.w;
+      #else
+        HUTE_INVALID_CONTROL_PATH(
+            "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
       #endif
     }
   
@@ -212,7 +226,7 @@ namespace hute
         float const& c0, float const& c1, float const& c2, float const& c3,
         float const& c4, float const& c5, float const& c6, float const& c7)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+  #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
       v4f C0,C1;
       v4f D0,D1;
 
@@ -230,6 +244,9 @@ namespace hute
 
       d0 = D0.x;  d1 = D0.y;    d2 = D0.z;  d3 = D0.w;
       d4 = D1.x;  d5 = D1.y;    d6 = D1.z;  d7 = D1.w;
+  #else
+    HUTE_INVALID_CONTROL_PATH(
+        "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
   #endif
     }
   };
@@ -251,7 +268,7 @@ namespace hute
         float const& c0, float const& c1, float const& c2, float const& c3,
         float const& c4, float const& c5, float const& c6, float const& c7)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+      #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
         v4f C0,C1;
         v4f D0,D1;
 
@@ -269,6 +286,9 @@ namespace hute
 
         d0 = D0.x;  d1 = D0.y;    d2 = D0.z;  d3 = D0.w;
         d4 = D1.x;  d5 = D1.y;    d6 = D1.z;  d7 = D1.w;
+      #else
+        HUTE_INVALID_CONTROL_PATH(
+            "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
       #endif
     }
   };
@@ -295,7 +315,7 @@ namespace hute
         float const& c8, float const& c9, float const& c10, float const& c11,
         float const& c12, float const& c13, float const& c14, float const& c15)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+      #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
       v4f C0,C1,C2,C3;
       v4f D0,D1,D2,D3;
 
@@ -320,6 +340,9 @@ namespace hute
       d4 = D1.x;  d5 = D1.y;    d6 = D1.z;  d7 = D1.w;
       d8 = D2.x;  d9 = D2.y;    d10 = D2.z; d11 = D2.w;
       d12 = D3.x; d13 = D3.y;   d14 = D3.z; d15 = D3.w;
+      #else
+        HUTE_INVALID_CONTROL_PATH(
+            "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
       #endif
     }
   };
@@ -347,7 +370,7 @@ namespace hute
         float const& c12, float const& c13, float const& c14, float const& c15)
     {
 
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+      #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
 
         v4f C0,C1,C2,C3;
         v4f D0,D1,D2,D3;
@@ -388,6 +411,9 @@ namespace hute
         d12 = D3.x; d13 = D3.y;   d14 = D3.z; d15 = D3.w;
 
 
+        #else
+          HUTE_INVALID_CONTROL_PATH(
+              "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
         #endif
     
     }
@@ -410,7 +436,7 @@ namespace hute
         half_t const &b4, half_t const &b5, half_t const &b6, half_t const &b7,
         float const &c0, float const &c1, float const &c2, float const &c3)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+      #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
       v4f c;
       v4f d;
       c.x = c0;
@@ -431,6 +457,9 @@ namespace hute
       d1 = d.y;
       d2 = d.z;
       d3 = d.w;
+      #else
+        HUTE_INVALID_CONTROL_PATH(
+            "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
       #endif
     }
   };
@@ -455,7 +484,7 @@ namespace hute
         float const& c0, float const& c1, float const& c2, float const& c3,
         float const& c4, float const& c5, float const& c6, float const& c7)
     {
-#if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+#if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
       v4f C0,C1;
       v4f D0,D1;
 
@@ -480,6 +509,9 @@ namespace hute
 
       d0 = D0.x;  d1 = D0.y;    d2 = D0.z;  d3 = D0.w;
       d4 = D1.x;  d5 = D1.y;    d6 = D1.z;  d7 = D1.w;
+#else
+  HUTE_INVALID_CONTROL_PATH(
+      "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
 #endif
     }
   };
@@ -504,7 +536,7 @@ namespace hute
         float const& c0, float const& c1, float const& c2, float const& c3,
         float const& c4, float const& c5, float const& c6, float const& c7)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+      #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
       v4f C0,C1;
       v4f D0,D1;
 
@@ -529,6 +561,9 @@ namespace hute
 
       d0 = D0.x;  d1 = D0.y;    d2 = D0.z;  d3 = D0.w;
       d4 = D1.x;  d5 = D1.y;    d6 = D1.z;  d7 = D1.w;
+      #else
+        HUTE_INVALID_CONTROL_PATH(
+            "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
       #endif
     }
   };
@@ -559,7 +594,7 @@ namespace hute
         float const& c8, float const& c9, float const& c10, float const& c11,
         float const& c12, float const& c13, float const& c14, float const& c15)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+      #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
 
       v4f C0,C1,C2,C3;
       v4f D0,D1,D2,D3;
@@ -595,6 +630,9 @@ namespace hute
       d4 = D1.x;  d5 = D1.y;    d6 = D1.z;  d7 = D1.w;
       d8 = D2.x;  d9 = D2.y;    d10 = D2.z; d11 = D2.w;
       d12 = D3.x; d13 = D3.y;   d14 = D3.z; d15 = D3.w;
+      #else
+        HUTE_INVALID_CONTROL_PATH(
+            "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
       #endif
     }
   };
@@ -614,7 +652,7 @@ namespace hute
         bfloat16_t const& b0, bfloat16_t const& b1,bfloat16_t const& b2, bfloat16_t const& b3,
         float const& c0, float const& c1, float const& c2, float const& c3)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+  #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
       v4f c;
       v4f d;
       c.x = c0;
@@ -641,6 +679,9 @@ namespace hute
       d1 = d.y;
       d2 = d.z;
       d3 = d.w;
+  #else
+    HUTE_INVALID_CONTROL_PATH(
+        "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
   #endif
     }
   };
@@ -659,7 +700,7 @@ namespace hute
         bfloat16_t const& b0, bfloat16_t const& b1,bfloat16_t const& b2, bfloat16_t const& b3,
         float const& c0, float const& c1, float const& c2, float const& c3)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+      #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
           v4f c;
           v4f d;
           c.x = c0;
@@ -687,6 +728,9 @@ namespace hute
           d1 = d.y;
           d2 = d.z;
           d3 = d.w;
+      #else
+        HUTE_INVALID_CONTROL_PATH(
+            "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
       #endif
     }
 
@@ -709,7 +753,7 @@ namespace hute
         float const& c0, float const& c1, float const& c2, float const& c3,
         float const& c4, float const& c5, float const& c6, float const& c7)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+  #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
       v4f C0,C1;
       v4f D0,D1;
 
@@ -734,6 +778,9 @@ namespace hute
 
       d0 = D0.x;  d1 = D0.y;    d2 = D0.z;  d3 = D0.w;
       d4 = D1.x;  d5 = D1.y;    d6 = D1.z;  d7 = D1.w;
+  #else
+    HUTE_INVALID_CONTROL_PATH(
+        "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
   #endif
     }
   };
@@ -755,7 +802,7 @@ namespace hute
         float const& c0, float const& c1, float const& c2, float const& c3,
         float const& c4, float const& c5, float const& c6, float const& c7)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+  #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
       v4f C0,C1;
       v4f D0,D1;
 
@@ -780,6 +827,9 @@ namespace hute
 
       d0 = D0.x;  d1 = D0.y;    d2 = D0.z;  d3 = D0.w;
       d4 = D1.x;  d5 = D1.y;    d6 = D1.z;  d7 = D1.w;
+  #else
+    HUTE_INVALID_CONTROL_PATH(
+        "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
   #endif
     }
   };
@@ -806,7 +856,7 @@ namespace hute
         float const& c8, float const& c9, float const& c10, float const& c11,
         float const& c12, float const& c13, float const& c14, float const& c15)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+      #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
       v4f C0,C1,C2,C3;
       v4f D0,D1,D2,D3;
 
@@ -839,6 +889,9 @@ namespace hute
       d4 = D1.x;  d5 = D1.y;    d6 = D1.z;  d7 = D1.w;
       d8 = D2.x;  d9 = D2.y;    d10 = D2.z; d11 = D2.w;
       d12 = D3.x; d13 = D3.y;   d14 = D3.z; d15 = D3.w;
+      #else
+        HUTE_INVALID_CONTROL_PATH(
+            "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
       #endif
     }
   };
@@ -866,7 +919,7 @@ namespace hute
         float const& c12, float const& c13, float const& c14, float const& c15)
     {
 
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+      #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
 
         v4f C0,C1,C2,C3;
         v4f D0,D1,D2,D3;
@@ -901,6 +954,9 @@ namespace hute
         d8 = D2.x;  d9 = D2.y;    d10 = D2.z; d11 = D2.w;
         d12 = D3.x; d13 = D3.y;   d14 = D3.z; d15 = D3.w;
 
+        #else
+          HUTE_INVALID_CONTROL_PATH(
+              "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
         #endif
 
     }
@@ -922,7 +978,7 @@ namespace hute
         bfloat16_t const &b4, bfloat16_t const &b5, bfloat16_t const &b6, bfloat16_t const &b7,
         float const &c0, float const &c1, float const &c2, float const &c3)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+  #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
       v4f c;
       v4f d;
       c.x = c0;
@@ -954,6 +1010,9 @@ namespace hute
       d1 = d.y;
       d2 = d.z;
       d3 = d.w;
+  #else
+    HUTE_INVALID_CONTROL_PATH(
+        "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
   #endif
     }
   };
@@ -978,7 +1037,7 @@ namespace hute
         float const& c0, float const& c1, float const& c2, float const& c3,
         float const& c4, float const& c5, float const& c6, float const& c7)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+  #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
       v4f C0,C1;
       v4f D0,D1;
 
@@ -1015,6 +1074,9 @@ namespace hute
 
       d0 = D0.x;  d1 = D0.y;    d2 = D0.z;  d3 = D0.w;
       d4 = D1.x;  d5 = D1.y;    d6 = D1.z;  d7 = D1.w;
+  #else
+    HUTE_INVALID_CONTROL_PATH(
+        "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
   #endif
     }
   };
@@ -1039,7 +1101,7 @@ namespace hute
         float const& c0, float const& c1, float const& c2, float const& c3,
         float const& c4, float const& c5, float const& c6, float const& c7)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+  #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
       v4f C0,C1;
       v4f D0,D1;
 
@@ -1076,6 +1138,9 @@ namespace hute
 
       d0 = D0.x;  d1 = D0.y;    d2 = D0.z;  d3 = D0.w;
       d4 = D1.x;  d5 = D1.y;    d6 = D1.z;  d7 = D1.w;
+  #else
+    HUTE_INVALID_CONTROL_PATH(
+        "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
   #endif
     }
   };
@@ -1106,7 +1171,7 @@ namespace hute
         float const& c8, float const& c9, float const& c10, float const& c11,
         float const& c12, float const& c13, float const& c14, float const& c15)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+      #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
 
       v4f C0,C1,C2,C3;
       v4f D0,D1,D2,D3;
@@ -1156,6 +1221,9 @@ namespace hute
       d4 = D1.x;  d5 = D1.y;    d6 = D1.z;  d7 = D1.w;
       d8 = D2.x;  d9 = D2.y;    d10 = D2.z; d11 = D2.w;
       d12 = D3.x; d13 = D3.y;   d14 = D3.z; d15 = D3.w;
+      #else
+        HUTE_INVALID_CONTROL_PATH(
+            "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
       #endif
     }
   };
@@ -1164,42 +1232,32 @@ namespace hute
   struct GFX928_16x16x32_I32I8I8I32_NT
   {
     using DRegisters = int[4];
-    using ARegisters = int8_t[8];
-    using BRegisters = int8_t[8];
+    using ARegisters = int64_t[1];
+    using BRegisters = int64_t[1];
     using CRegisters = int[4];
 
     // Register asm fma
     HUTE_HOST_DEVICE static void
     fma(int      & d0, int      & d1, int      & d2, int      & d3,
-        int8_t const& a0, int8_t const& a1,int8_t const& a2, int8_t const& a3,
-        int8_t const& a4, int8_t const& a5,int8_t const& a6, int8_t const& a7,
-        int8_t const& b0, int8_t const& b1,int8_t const& b2, int8_t const& b3,
-        int8_t const& b4, int8_t const& b5,int8_t const& b6, int8_t const& b7,
+        int64_t const& a, int64_t const& b,
         int const& c0, int const& c1, int const& c2, int const& c3)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+  #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
       intx4_t c;
       intx4_t d;
       c.x = c0;
       c.y = c1;
       c.z = c2;
       c.w = c3;
-      hytlass::Array<int8_t,8> a;
-      a[0] = a0; a[1] = a1; a[2] = a2; a[3] = a3;
-      a[4] = a4; a[5] = a5; a[6] = a6; a[7] = a7;
-
-      hytlass::Array<int8_t,8> b;
-      b[0] = b0;b[1] = b1;b[2] = b2;b[3] = b3;
-      b[4] = b4;b[5] = b5;b[6] = b6;b[7] = b7;
-      long A, B;
-      A = *(reinterpret_cast<long *>(&a));
-      B = *(reinterpret_cast<long *>(&b));
-      d = hytlass::arch::detail::mmac_i32_16x16x32_i8(A,B,c);
+      d = __builtin_hcu_mmac_i32_16x16x32i8(a,b,c);
 
       d0 = d.x;
       d1 = d.y;
       d2 = d.z;
       d3 = d.w;
+  #else
+    HUTE_INVALID_CONTROL_PATH(
+        "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
   #endif
     }
   };
@@ -1224,7 +1282,7 @@ namespace hute
         int const& c0, int const& c1, int const& c2, int const& c3,
         int const& c4, int const& c5, int const& c6, int const& c7)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+  #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
       intx4_t C, C0;
       intx4_t D, D0;
       C.x = c0;
@@ -1260,6 +1318,9 @@ namespace hute
       d5 = D0.y;
       d6 = D0.z;
       d7 = D0.w;
+  #else
+    HUTE_INVALID_CONTROL_PATH(
+        "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
   #endif
     }
   };
@@ -1284,7 +1345,7 @@ namespace hute
         int const& c0, int const& c1, int const& c2, int const& c3,
         int const& c4, int const& c5, int const& c6, int const& c7)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+  #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
       intx4_t C, C0;
       intx4_t D, D0;
       C.x = c0;
@@ -1320,6 +1381,9 @@ namespace hute
       d5 = D0.y;
       d6 = D0.z;
       d7 = D0.w;
+  #else
+    HUTE_INVALID_CONTROL_PATH(
+        "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
   #endif
     }
   };
@@ -1350,7 +1414,7 @@ namespace hute
         int const& c08, int const& c09, int const& c10, int const& c11,
         int const& c12, int const& c13, int const& c14, int const& c15)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+      #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
         intx4_t C0, C1, C2, C3;
         intx4_t D0, D1, D2, D3;
         C0.x = c00; C0.y = c01; C0.z = c02; C0.w = c03;
@@ -1383,6 +1447,9 @@ namespace hute
         d04 = D1.x; d05 = D1.y; d06 = D1.z; d07 = D1.w;
         d08 = D2.x; d09 = D2.y; d10 = D2.z; d11 = D2.w;
         d12 = D3.x; d13 = D3.y; d14 = D3.z; d15 = D3.w;
+      #else
+        HUTE_INVALID_CONTROL_PATH(
+            "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
       #endif
     }
 
@@ -1408,7 +1475,7 @@ namespace hute
         int8_t const& b12, int8_t const& b13,int8_t const& b14, int8_t const& b15,
         int const& c0, int const& c1, int const& c2, int const& c3)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+  #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
       intx4_t c;
       intx4_t d;
       c.x = c0;
@@ -1440,6 +1507,9 @@ namespace hute
       d1 = d.y;
       d2 = d.z;
       d3 = d.w;
+  #else
+    HUTE_INVALID_CONTROL_PATH(
+        "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
   #endif
     }
 
@@ -1471,7 +1541,7 @@ namespace hute
         int const& c00, int const& c01, int const& c02, int const& c03,
         int const& c04, int const& c05, int const& c06, int const& c07)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+      #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
         intx4_t C0, C1;
         intx4_t D0, D1;
         C0.x = c00; C0.y = c01; C0.z = c02; C0.w = c03;
@@ -1510,6 +1580,9 @@ namespace hute
 
         d00 = D0.x; d01 = D0.y; d02 = D0.z; d03 = D0.w;
         d04 = D1.x; d05 = D1.y; d06 = D1.z; d07 = D1.w;
+      #else
+        HUTE_INVALID_CONTROL_PATH(
+            "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
       #endif
     }
   };
@@ -1540,7 +1613,7 @@ namespace hute
         int const& c00, int const& c01, int const& c02, int const& c03,
         int const& c04, int const& c05, int const& c06, int const& c07)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+      #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
         intx4_t C0, C1;
         intx4_t D0, D1;
         C0.x = c00; C0.y = c01; C0.z = c02; C0.w = c03;
@@ -1579,6 +1652,9 @@ namespace hute
 
         d00 = D0.x; d01 = D0.y; d02 = D0.z; d03 = D0.w;
         d04 = D1.x; d05 = D1.y; d06 = D1.z; d07 = D1.w;
+      #else
+        HUTE_INVALID_CONTROL_PATH(
+            "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
       #endif
     }
   };
@@ -1617,7 +1693,7 @@ namespace hute
         int const& c08, int const& c09, int const& c10, int const& c11,
         int const& c12, int const& c13, int const& c14, int const& c15)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+      #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
         intx4_t C0, C1, C2, C3;
         intx4_t D0, D1, D2, D3;
         C0.x = c00; C0.y = c01; C0.z = c02; C0.w = c03;
@@ -1670,6 +1746,9 @@ namespace hute
         d04 = D1.x; d05 = D1.y; d06 = D1.z; d07 = D1.w;
         d08 = D2.x; d09 = D2.y; d10 = D2.z; d11 = D2.w;
         d12 = D3.x; d13 = D3.y; d14 = D3.z; d15 = D3.w;
+      #else
+        HUTE_INVALID_CONTROL_PATH(
+            "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
       #endif
     }
   };
@@ -1691,7 +1770,7 @@ namespace hute
         uint8_t const& b4, uint8_t const& b5,uint8_t const& b6, uint8_t const& b7,
         int const& c0, int const& c1, int const& c2, int const& c3)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+  #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
       intx4_t c;
       intx4_t d;
       c.x = c0;
@@ -1714,6 +1793,9 @@ namespace hute
       d1 = d.y;
       d2 = d.z;
       d3 = d.w;
+  #else
+    HUTE_INVALID_CONTROL_PATH(
+        "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
   #endif
     }
   };
@@ -1738,7 +1820,7 @@ namespace hute
         int const& c0, int const& c1, int const& c2, int const& c3,
         int const& c4, int const& c5, int const& c6, int const& c7)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+  #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
       intx4_t C, C0;
       intx4_t D, D0;
       C.x = c0;
@@ -1774,6 +1856,9 @@ namespace hute
       d5 = D0.y;
       d6 = D0.z;
       d7 = D0.w;
+  #else
+    HUTE_INVALID_CONTROL_PATH(
+        "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
   #endif
     }
   };
@@ -1798,7 +1883,7 @@ namespace hute
         int const& c0, int const& c1, int const& c2, int const& c3,
         int const& c4, int const& c5, int const& c6, int const& c7)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+  #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
       intx4_t C, C0;
       intx4_t D, D0;
       C.x = c0;
@@ -1834,6 +1919,9 @@ namespace hute
       d5 = D0.y;
       d6 = D0.z;
       d7 = D0.w;
+  #else
+    HUTE_INVALID_CONTROL_PATH(
+        "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
   #endif
     }
   };
@@ -1864,7 +1952,7 @@ namespace hute
         int const& c08, int const& c09, int const& c10, int const& c11,
         int const& c12, int const& c13, int const& c14, int const& c15)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+      #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
         intx4_t C0, C1, C2, C3;
         intx4_t D0, D1, D2, D3;
         C0.x = c00; C0.y = c01; C0.z = c02; C0.w = c03;
@@ -1897,6 +1985,9 @@ namespace hute
         d04 = D1.x; d05 = D1.y; d06 = D1.z; d07 = D1.w;
         d08 = D2.x; d09 = D2.y; d10 = D2.z; d11 = D2.w;
         d12 = D3.x; d13 = D3.y; d14 = D3.z; d15 = D3.w;
+      #else
+        HUTE_INVALID_CONTROL_PATH(
+            "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
       #endif
     }
 
@@ -1922,7 +2013,7 @@ namespace hute
         uint8_t const& b12, uint8_t const& b13,uint8_t const& b14, uint8_t const& b15,
         int const& c0, int const& c1, int const& c2, int const& c3)
     {
-  #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+  #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
       intx4_t c;
       intx4_t d;
       c.x = c0;
@@ -1954,6 +2045,9 @@ namespace hute
       d1 = d.y;
       d2 = d.z;
       d3 = d.w;
+  #else
+    HUTE_INVALID_CONTROL_PATH(
+        "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
   #endif
     }
 
@@ -1985,7 +2079,7 @@ namespace hute
         int const& c00, int const& c01, int const& c02, int const& c03,
         int const& c04, int const& c05, int const& c06, int const& c07)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+      #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
         intx4_t C0, C1;
         intx4_t D0, D1;
         C0.x = c00; C0.y = c01; C0.z = c02; C0.w = c03;
@@ -2024,6 +2118,9 @@ namespace hute
 
         d00 = D0.x; d01 = D0.y; d02 = D0.z; d03 = D0.w;
         d04 = D1.x; d05 = D1.y; d06 = D1.z; d07 = D1.w;
+      #else
+        HUTE_INVALID_CONTROL_PATH(
+            "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
       #endif
     }
   };
@@ -2054,7 +2151,7 @@ namespace hute
         int const& c00, int const& c01, int const& c02, int const& c03,
         int const& c04, int const& c05, int const& c06, int const& c07)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+      #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
         intx4_t C0, C1;
         intx4_t D0, D1;
         C0.x = c00; C0.y = c01; C0.z = c02; C0.w = c03;
@@ -2093,6 +2190,9 @@ namespace hute
 
         d00 = D0.x; d01 = D0.y; d02 = D0.z; d03 = D0.w;
         d04 = D1.x; d05 = D1.y; d06 = D1.z; d07 = D1.w;
+      #else
+        HUTE_INVALID_CONTROL_PATH(
+            "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
       #endif
     }
   };
@@ -2131,7 +2231,7 @@ namespace hute
         int const& c08, int const& c09, int const& c10, int const& c11,
         int const& c12, int const& c13, int const& c14, int const& c15)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+      #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
         intx4_t C0, C1, C2, C3;
         intx4_t D0, D1, D2, D3;
         C0.x = c00; C0.y = c01; C0.z = c02; C0.w = c03;
@@ -2184,6 +2284,9 @@ namespace hute
         d04 = D1.x; d05 = D1.y; d06 = D1.z; d07 = D1.w;
         d08 = D2.x; d09 = D2.y; d10 = D2.z; d11 = D2.w;
         d12 = D3.x; d13 = D3.y; d14 = D3.z; d15 = D3.w;
+      #else
+        HUTE_INVALID_CONTROL_PATH(
+            "Attempting to use GFX928 MMAC without HUTE_ARCH_MMA_GFX928_ENABLED");
       #endif
     }
   };
@@ -2210,7 +2313,7 @@ namespace hute
         float const& c8,  float const& c9,  float const& c10, float const& c11,
         float const& c12, float const& c13, float const& c14, float const& c15)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+      #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
         v4f C0, C1, C2, C3;
         v4f D0, D1, D2, D3;
         C0.x = c0; C0.y = c4; C0.z = c8;  C0.w = c12;
@@ -2257,7 +2360,7 @@ namespace hute
         float const& c8,  float const& c9,  float const& c10, float const& c11,
         float const& c12, float const& c13, float const& c14, float const& c15)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+      #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
         v4f C0, C1, C2, C3;
         v4f D0, D1, D2, D3;
         C0.x = c0; C0.y = c4; C0.z = c8;  C0.w = c12;
@@ -2316,7 +2419,7 @@ namespace hute
         float const& c8,  float const& c9,  float const& c10, float const& c11,
         float const& c12, float const& c13, float const& c14, float const& c15)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+      #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
         v4f C0, C1, C2, C3;
         v4f D0, D1, D2, D3;
         C0.x = c0; C0.y = c4; C0.z = c8;  C0.w = c12;
@@ -2377,7 +2480,7 @@ namespace hute
         float const& c8,  float const& c9,  float const& c10, float const& c11,
         float const& c12, float const& c13, float const& c14, float const& c15)
     {
-      #if (defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)) && defined(__HIPCC__)
+      #if defined(HUTE_ARCH_MMA_GFX928_ENABLED)
         v4f C0, C1, C2, C3;
         v4f D0, D1, D2, D3;
         C0.x = c0; C0.y = c4; C0.z = c8;  C0.w = c12;

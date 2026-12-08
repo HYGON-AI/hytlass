@@ -189,7 +189,7 @@ pretty_print(uint64_t const& v) {
 }
 
 HUTE_HOST_DEVICE void
-pretty_print(half_t const& v) {
+pretty_print(hytlass::half_t const& v) {
   printf("%*.2f", 8, float(v));
 }
 

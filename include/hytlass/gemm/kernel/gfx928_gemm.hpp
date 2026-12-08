@@ -31,6 +31,7 @@
  **************************************************************************************************/
 #pragma once
 
+#include "hytlass/arch/config.h"
 #include "hytlass/hytlass.h"
 #include "hytlass/kernel_hardware_info.hpp"
 #include "hytlass/gemm/gemm.h"
@@ -92,7 +93,13 @@ class GemmUniversal<
   CollectiveMainloop_,
   CollectiveEpilogue_,
   TileScheduler_,
-  hute::enable_if_t<hute::is_base_of_v<KernelMultistage, typename CollectiveMainloop_::DispatchPolicy::Schedule>>>
+  hute::enable_if_t<
+      hute::is_base_of_v<KernelMultistage,
+                        typename CollectiveMainloop_::DispatchPolicy::Schedule> &&
+      !hytlass::detail::is_kernel_tag_of_v<
+          typename CollectiveMainloop_::DispatchPolicy, MainloopGfx936DirectLds> &&
+      !hytlass::detail::is_kernel_tag_of_v<
+          typename CollectiveMainloop_::DispatchPolicy, MainloopGfx936DirectLdsUnpredicated>>>
 {
 public:
   //
@@ -193,8 +200,10 @@ public:
 
   static bool
   can_implement(Arguments const& args) {
-    return args.mode == GemmUniversalMode::kGemm or
-          (args.mode == GemmUniversalMode::kBatched && rank(ProblemShape{}) == 4);
+    return (args.mode == GemmUniversalMode::kGemm ||
+            (args.mode == GemmUniversalMode::kBatched && rank(ProblemShape{}) == 4)) &&
+           CollectiveMainloop::can_implement(args.problem_shape, args.mainloop) &&
+           CollectiveEpilogue::can_implement(args.problem_shape, args.epilogue);
   }
 
   static size_t
@@ -324,7 +333,7 @@ public:
     auto [m_coord, n_coord, l_coord, is_valid_tile] = scheduler.get_current_work();
     auto blk_coord_mnkl = make_coord(m_coord, n_coord, _, l_coord);
 
-#if (defined(__gfx928__) && defined(__HIPCC__))
+#if defined(HYTLASS_ARCH_TCC_PADDING_GFX928_ENABLED)
     Tensor mA_mkl = get_mA_mkl_tensor(params);
     Tensor mB_nkl = get_mB_nkl_tensor(params);
     
@@ -350,21 +359,36 @@ public:
     Tensor accumulators = partition_fragment_C(tiled_mma, take<0,2>(blk_shape)); // (MMA,MMA_M,MMA_N)
     clear(accumulators);
 
-    auto k_tile_iter  = hute::make_coord_iterator(shape<2>(gA));
+    auto k_tile_iter = hute::make_coord_iterator(shape<2>(gA));
     int k_tile_count = size<2>(gA);
 
     // Perform the collective scoped MMA
     CollectiveMainloop collective_mma;
-    collective_mma(
-      accumulators,
-      gA,
-      gB,
-      accumulators,
-      k_tile_iter, k_tile_count,
-      residue_mnk,
-      thread_idx,
-      smem_buf
-    );
+    if constexpr (is_same_v<DispatchPolicy, MainloopTwoStageMixedInput<>>) {
+      collective_mma(
+        accumulators,
+        gA,
+        gB,
+        accumulators,
+        k_tile_iter,
+        k_tile_count,
+        residue_mnk,
+        thread_idx,
+        smem_buf,
+        params.mainloop.scaling,
+        blk_coord_mnkl);
+    } else {
+      collective_mma(
+        accumulators,
+        gA,
+        gB,
+        accumulators,
+        k_tile_iter, k_tile_count,
+        residue_mnk,
+        thread_idx,
+        smem_buf
+      );
+    }
     // Epilogue and write to gD
     CollectiveEpilogue epilogue{params.epilogue};
     epilogue(

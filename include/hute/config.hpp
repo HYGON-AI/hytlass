@@ -32,6 +32,7 @@
 #pragma once
  
 #if defined(__HIPCC__)
+#  include <hip/hip_runtime.h>
 #  define HUTE_HOST_DEVICE __forceinline__ __host__ __device__
 #  define HUTE_DEVICE      __forceinline__          __device__
 #  define HUTE_HOST        __forceinline__ __host__
@@ -143,6 +144,7 @@ namespace hute{
     typedef float v4f __attribute__((ext_vector_type(4)));
     typedef int v4i __attribute__((ext_vector_type(4)));
     typedef float v2f __attribute__((ext_vector_type(2)));
+    typedef int v2i __attribute__((ext_vector_type(2)));
     typedef uint32_t uint32x4_t __attribute__((ext_vector_type(4)));
     typedef int intx4_t __attribute__((ext_vector_type(4)));
     typedef int intx2_t __attribute__((ext_vector_type(2)));
@@ -152,4 +154,3 @@ namespace hute{
     typedef int8_t __i8x8_t __attribute__((ext_vector_type(8)));
     typedef int8_t __i8x16_t __attribute__((ext_vector_type(16)));
 };
-

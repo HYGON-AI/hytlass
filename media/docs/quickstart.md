@@ -1,17 +1,11 @@
-[README](../../README.md#documentation) > **Quick Start**
+[README](../../README.md) > **Quick Start**
 
 # Quickstart
 
 ## Prerequisites
 
-HYTLASS requires:
-- DTK (DCC 25.10 or later required), see [DCC](https://download.sourcefind.cn:65024/1/main/compiler)
-- CMake 3.19+
-- host compiler supporting C++17 or greater
-- Python 3.5+
-
-HYTLASS may be optionally compiled and linked with
-- hipBLAS
+Install the DTK SDK and its matching C++17-capable `aicc` compiler before configuring HYTLASS.
+The [build instructions](../../README.md#编译-hytlass) cover compiler setup and dependencies.
 
 ## Initial build steps
 

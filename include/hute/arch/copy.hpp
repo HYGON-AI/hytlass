@@ -39,6 +39,11 @@
 namespace hute
 {
 
+namespace detail {
+template <class Op>
+inline constexpr bool is_mls_copy_engine_v = false;
+}  // namespace detail
+
 //
 // Direct Copy for any type
 //

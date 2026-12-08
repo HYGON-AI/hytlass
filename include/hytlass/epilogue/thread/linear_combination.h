@@ -202,6 +202,13 @@ public:
     return beta_ != ElementCompute(0);
   }
 
+  /// Returns true if accumulator scaling is the identity operation.
+  HYTLASS_HOST_DEVICE
+  bool is_alpha_identity() const {
+    if (Scale == ScaleType::Nothing) return true;
+    return alpha_ == ElementCompute(1);
+  }
+
   /// Functionally required for serial reduction in the epilogue
   HYTLASS_HOST_DEVICE
   void set_k_partition(int k_partition, int k_partition_count) {
@@ -270,6 +277,71 @@ public:
     intermediate = mul_accumulator(alpha_, converted_accumulator);    // D = alpha * Accum
 
     return destination_converter(intermediate);
+  }
+
+  /// Computes two adjacent outputs without materializing input array fragments.
+  HYTLASS_HOST_DEVICE
+  Array<ElementOutput, 2> apply_vector2(
+      ElementAccumulator const accumulator_0,
+      ElementAccumulator const accumulator_1,
+      ElementC const source_0,
+      ElementC const source_1) const {
+    NumericConverter<ElementCompute, ElementAccumulator, Round>
+        accumulator_converter;
+    NumericConverter<ElementCompute, ElementC, Round> source_converter;
+    NumericArrayConverter<ElementOutput, ElementCompute, 2, Round>
+        destination_converter;
+
+    ElementCompute const converted_accumulator_0 =
+        accumulator_converter(accumulator_0);
+    ElementCompute const converted_accumulator_1 =
+        accumulator_converter(accumulator_1);
+    if constexpr (Scale == ScaleType::Nothing) {
+      return destination_converter(
+          converted_accumulator_0, converted_accumulator_1);
+    }
+
+    ElementCompute intermediate_0;
+    ElementCompute intermediate_1;
+    multiplies<ElementCompute> multiply;
+    multiply_add<ElementCompute> madd;
+    if constexpr (Scale == ScaleType::NoBetaScaling) {
+      intermediate_0 = source_converter(source_0);
+      intermediate_1 = source_converter(source_1);
+    } else {
+      intermediate_0 = multiply(beta_, source_converter(source_0));
+      intermediate_1 = multiply(beta_, source_converter(source_1));
+    }
+    intermediate_0 = madd(
+        alpha_, converted_accumulator_0, intermediate_0);
+    intermediate_1 = madd(
+        alpha_, converted_accumulator_1, intermediate_1);
+    return destination_converter(intermediate_0, intermediate_1);
+  }
+
+  /// Computes two adjacent outputs without source input array fragments.
+  HYTLASS_HOST_DEVICE
+  Array<ElementOutput, 2> apply_vector2(
+      ElementAccumulator const accumulator_0,
+      ElementAccumulator const accumulator_1) const {
+    NumericConverter<ElementCompute, ElementAccumulator, Round>
+        accumulator_converter;
+    NumericArrayConverter<ElementOutput, ElementCompute, 2, Round>
+        destination_converter;
+
+    ElementCompute const converted_accumulator_0 =
+        accumulator_converter(accumulator_0);
+    ElementCompute const converted_accumulator_1 =
+        accumulator_converter(accumulator_1);
+    if constexpr (Scale == ScaleType::Nothing) {
+      return destination_converter(
+          converted_accumulator_0, converted_accumulator_1);
+    }
+
+    multiplies<ElementCompute> multiply;
+    return destination_converter(
+        multiply(alpha_, converted_accumulator_0),
+        multiply(alpha_, converted_accumulator_1));
   }
 
   //

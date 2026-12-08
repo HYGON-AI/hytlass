@@ -29,12 +29,12 @@
  *
  **************************************************************************************************/
 /*! \file
-  \brief Functor performing elementwise operations used by epilogues.
+  \brief Architecture-neutral pointer-array LDS-vectorized collective epilogue.
 */
 
 #pragma once
 
-#include "hytlass/epilogue/collective/gfx928_epilogue_vectorized.hpp"
+#include "hytlass/epilogue/collective/default_vectorized_epilogue.hpp"
 
 /////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -44,7 +44,7 @@ namespace collective {
 
 
 /////////////////////////////////////////////////////////////////////////////////////////////////
-/// Ptr Array Epilogue Vectorized
+/// Pointer-array LDS-vectorized collective epilogue.
 /// Applies an element wise operation to all elements within the fragment
 /// and writes it out to destination storage.
 ///
@@ -62,7 +62,7 @@ template <
   class TiledCopyS2R_,
   class CopyAtomR2G_
 >
-class EpilogueArray {
+class DefaultVectorizedEpilogueArray {
 public:
   //
   // Type Aliases
@@ -95,10 +95,7 @@ public:
   static_assert(hute::rank(UnderlyingStrideC{}) == 3, "StrideCD must be rank-3: [M, N, L]");
   static_assert(hute::rank(UnderlyingStrideD{}) == 3, "StrideCD must be rank-3: [M, N, L]");
 
-  struct SharedStorage
-  {
-    // hute::array_aligned<ElementAccumulator, hute::cosize_v<SmemLayout>> smem_epilogue;
-  };
+  struct SharedStorage {};
 
   using TensorMapStorage = SharedStorage;
 
@@ -149,13 +146,13 @@ public:
   }
 
   HYTLASS_HOST_DEVICE
-  EpilogueArray(Params const& params_)
+  DefaultVectorizedEpilogueArray(Params const& params_)
       : params(params_) { }
 
   HYTLASS_DEVICE
   bool
   is_source_needed() {
-    // For Ptr-Array or Grouped Gemm we cannot determine if source is needed based on first beta.
+    // Ptr-array/grouped GEMM cannot infer source use from the first beta.
     return true;
   }
 
@@ -202,9 +199,7 @@ public:
     // Slice to get the tile this CTA is responsible for
     auto [m_coord, n_coord, k_coord, l_coord] = blk_coord_mnkl;
 
-    // If scalar alpha/beta are provided, i.e., same alpha/beta applies to all batches/groups.
-    // If pointers to alpha/beta are provided, i.e., alpha/beta can differ between batches/groups,
-    // we get the correct alpha/beta values for the current batch/group using group index.
+    // Resolve scalar or per-group alpha/beta for this group.
     ThreadEpilogueOp epilogue_op = ThreadEpilogueOp(params.thread, l_coord);
 
     if (epilogue_op.is_source_needed() && params.dC == nullptr) {
@@ -240,14 +235,14 @@ public:
     Tensor gD = gD_mnl(_,_,m_coord,n_coord,mock_l_coord);                                                   // (BLK_M,BLK_N)
 
     // Construct a tensor in SMEM that we can partition for rearranging data
-    using SmemLayoutC = decltype(tiled_smem_acc_layout<StrideC, 
+    using SmemLayoutC = decltype(tiled_smem_acc_layout<StrideC,
       ElementAccumulator,
       decltype(hute::tile_size<0>(TiledMma{})),
       decltype(hute::tile_size<1>(TiledMma{}))>());
 
     using SmemArray =  hute::array_aligned<ElementAccumulator, hute::cosize_v<SmemLayoutC>>;
     SmemArray& smem_epilogue = *reinterpret_cast<SmemArray* >(smem_buf);
-    Tensor sAcc = make_tensor(make_smem_ptr(smem_epilogue.data()), SmemLayoutC{});  
+    Tensor sAcc = make_tensor(make_smem_ptr(smem_epilogue.data()), SmemLayoutC{});
     // Partition sAcc to match the accumulator partitioning
     auto tiled_r2s = make_tiled_copy_C(CopyAtomR2S{}, tiled_mma);
     auto thread_r2s     = tiled_r2s.get_thread_slice(thread_idx);
@@ -259,9 +254,7 @@ public:
     Tensor gCt = flat_divide(gC, tile);                                                // (SMEM_M,SMEM_N,TILE_M,TILE_N)
     Tensor gDt = flat_divide(gD, tile);                                                // (SMEM_M,SMEM_N,TILE_M,TILE_N)
 
-    // Partition sAcc, gC, and gD for the output
-    //auto tiled_s2r = TiledCopyS2R{};
-    // Partition sC, gC, and gD for the output
+    // Partition shared memory and output tensors.
     auto tiled_s2r = make_acc_tiled_smem_copy<hute::size(TiledMma{}),ElementAccumulator,
                                               kOutputAlignment,
                                               StrideC,
@@ -284,27 +277,6 @@ public:
 
     HUTE_STATIC_ASSERT(size<1>(tRS_rAcc) % size<3>(tSR_gC) == 0);  // TILE_M divides MMA_M
     HUTE_STATIC_ASSERT(size<2>(tRS_rAcc) % size<4>(tSR_gC) == 0);  // TILE_N divides MMA_N
-
-#if 0
-    if (thread_idx == 0 && m_coord == 0 && n_coord == 0) {
-      print("aC   : "); print(accumulators.layout()); print("\n");
-      print("gC   : "); print(gC.layout()); print("\n");
-      print("gD   : "); print(gD.layout()); print("\n");
-      print("sAcc   : "); print(sAcc.layout()); print("\n");
-      print("\n");
-      print("tRS_sAcc : "); print(tRS_sAcc.layout()); print("\n");
-      print("tRS_rAcc : "); print(tRS_rAcc.layout()); print("\n");
-      print("\n");
-      print("gDt  : "); print(gDt.layout()); print("\n");
-      print("tSR_sAcc : "); print(tSR_sAcc.layout()); print("\n");
-      print("tSR_rAcc : "); print(tSR_rAcc.layout()); print("\n");
-      print("\n");
-      print("tSR_rD : "); print(tSR_rD.layout()); print("\n");
-      print("tSR_gC : "); print(tSR_gC.layout()); print("\n");
-      print("tSR_gD : "); print(tSR_gD.layout()); print("\n");
-      print("\n");
-    }
-#endif
 
     // For each tiling needed for SmemLayout to cover shape(gD)
     HYTLASS_PRAGMA_UNROLL
@@ -336,7 +308,7 @@ public:
         Tensor tSR_cDmn = tSR_cD(_,_,_,step_m,step_n);
 
         if (epilogue_op.is_source_needed()) {
-          // source is needed
+          // Load and combine source C.
           Tensor tSR_gCmn = tSR_gC(_,_,_,step_m,step_n);
 
           Tensor tSR_rCmn = make_tensor<ElementC>(shape(tSR_gCmn));                     // ((Atom,AtomNum),ATOM_M,ATOM_N)
@@ -374,7 +346,7 @@ public:
           }
         }
         else {
-          // source is not needed, avoid load and lift compute
+          // Skip source C when beta is zero.
 
           // Step 5. Elementwise operation with conversion
           HYTLASS_PRAGMA_UNROLL

@@ -77,6 +77,19 @@ struct KernelStreamKSpecialized { };
 struct KernelSplitkParallelSpecialized { };
 struct KernelPtrArraySpecialized { };
 
+// gfx938 MLS uses a CTA-synchronous kernel schedule. It deliberately does not
+// derive from KernelMultistage so the generic gfx928 kernel specialization
+// cannot capture descriptor-backed matrix_load collectives.
+struct KernelGfx938MlsMultistageBase { };
+
+struct KernelGfx938MlsMultistage :
+    KernelGfx938MlsMultistageBase { };
+
+struct KernelGfx938MlsMultistageUnpredicated :
+    KernelGfx938MlsMultistageBase { };
+
+struct KernelGfx938MlsPtrArray { };
+
 //////////////////////////////////////////////////////////////////////////////
 
 // Policies for dispatch of epilogue
@@ -95,6 +108,14 @@ struct MainloopGfx928TwoStageUnpredicated {
   using ArchTag = arch::Gfx928;
   using Schedule = KernelMultistage;
   using ClusterShape = Shape<_1,_1,_1>;
+};
+
+template <class KernelSchedule_ = KernelMultistage>
+struct MainloopTwoStageMixedInput {
+  static constexpr int Stages = 2;
+  using ClusterShape = Shape<_1, _1, _1>;
+  using ArchTag = arch::Gfx928;
+  using Schedule = KernelSchedule_;
 };
 
 // 2 stage pipeline, stream-K and split-K dispatch mainloop through 1 stage in smem, 1 in rmem, with predicated gmem loads
@@ -131,6 +152,57 @@ struct MainloopDispatchPtrArray {
   static_assert(
     hute::is_same_v<Schedule, KernelPtrArraySpecialized>,
     "KernelSchedule must be one of the dispatchPtrArray");
+};
+
+// Pipelines direct-to-LDS loads and register fragments for full tiles.
+template<int Stages_>
+struct MainloopGfx936DirectLdsUnpredicated {
+  constexpr static int Stages = Stages_;
+  using ArchTag = arch::Gfx936;
+  using Schedule = KernelMultistage;
+  using ClusterShape = Shape<_1,_1,_1>;
+};
+
+// Pipelines predicated direct-to-LDS loads and register fragments.
+template<int Stages_>
+struct MainloopGfx936DirectLds {
+  constexpr static int Stages = Stages_;
+  using ArchTag = arch::Gfx936;
+  using Schedule = KernelMultistage;
+  using ClusterShape = Shape<_1,_1,_1>;
+};
+
+// Pipelines MLS loads and register fragments for full tiles.
+template <
+  int Stages_,
+  class KernelSchedule_ = KernelGfx938MlsMultistageUnpredicated
+>
+struct MainloopGfx938MlsUnpredicated {
+  constexpr static int Stages = Stages_;
+  using ArchTag = arch::Gfx938;
+  using Schedule = KernelSchedule_;
+  using ClusterShape = Shape<_1,_1,_1>;
+};
+
+// Pipelines MLS loads with filters for tile residues. Out-of-bounds
+// transactions zero-fill wholly invalid M/N/K regions.
+template <
+  int Stages_,
+  class KernelSchedule_ = KernelGfx938MlsMultistage
+>
+struct MainloopGfx938Mls {
+  constexpr static int Stages = Stages_;
+  using ArchTag = arch::Gfx938;
+  using Schedule = KernelSchedule_;
+  using ClusterShape = Shape<_1,_1,_1>;
+};
+
+template <int Stages_, class KernelSchedule_ = KernelGfx938MlsMultistage>
+struct MainloopGfx938MlsMixedInput {
+  static constexpr int Stages = Stages_;
+  using ClusterShape = Shape<_1, _1, _1>;
+  using ArchTag = arch::Gfx938;
+  using Schedule = KernelSchedule_;
 };
 
 //////////////////////////////////////////////////////////////////////////////

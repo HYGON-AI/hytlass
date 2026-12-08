@@ -34,6 +34,7 @@
 #include <hute/config.hpp>
 
 #include <hute/util/type_traits.hpp>
+#include <hute/numeric/math.hpp>
 #include <hute/numeric/complex.hpp>
 
 /** C++14 <functional> extensions */

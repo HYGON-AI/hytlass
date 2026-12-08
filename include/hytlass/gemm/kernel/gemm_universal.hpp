@@ -82,7 +82,10 @@ struct IsHytlass3ArrayKernel<ProblemShape, hute::void_t<typename ProblemShape::U
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "hytlass/gemm/kernel/gfx928_gemm.hpp"
+#include "hytlass/gemm/kernel/gfx936_gemm.hpp"
+#include "hytlass/gemm/kernel/gfx938_gemm.hpp"
 #include "hytlass/gemm/kernel/gfx928_gemm_splitk_parallel.hpp"
 #include "hytlass/gemm/kernel/gfx928_gemm_streamk.hpp"
 #include "hytlass/gemm/kernel/gfx928_gemm_array.hpp"
+#include "hytlass/gemm/kernel/gfx938_gemm_array.hpp"
 ////////////////////////////////////////////////////////////////////////////////

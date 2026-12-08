@@ -1,6 +1,5 @@
 /***************************************************************************************************
  * Copyright (c) 2026 Hygon Information Technology Co., Ltd. All rights reserved.
- * Copyright (c) 2023 - 2023 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  * SPDX-License-Identifier: BSD-3-Clause
  *
  * Redistribution and use in source and binary forms, with or without
@@ -33,9 +32,274 @@
 
 #include <hute/arch/mma_gfx938.hpp>
 #include <hute/atom/mma_traits.hpp>
+#include <hute/atom/mma_traits_gfx928.hpp>
 #include <hute/layout.hpp>
 
-namespace hute {
+namespace hute
+{
+
+template <>
+struct MMA_Traits<GFX938_16x16x8_F32F32F32F32_NT_LIT>
+{
+  using ValTypeD = float;
+  using ValTypeA = float;
+  using ValTypeB = float;
+  using ValTypeC = float;
+  using Shape_MNK = Shape<_16, _16, _8>;
+  using ThrID = Layout<_64>;
+  using ALayout = Layout<Shape<Shape<_16, _4>, _2>,
+                         Stride<Stride<_1, _32>, _16>>;
+  using BLayout = Layout<Shape<Shape<_16, _4>, _2>,
+                         Stride<Stride<_1, _32>, _16>>;
+  using CLayout = Layout<Shape<Shape<_16, _4>, _4>,
+                         Stride<Stride<_1, _64>, _16>>;
+};
+
+template <>
+struct MMA_Traits<GFX938_16x16x8_F32TF32TF32F32_NT_LIT>
+{
+  using ValTypeD = float;
+  using ValTypeA = tfloat32_t;
+  using ValTypeB = tfloat32_t;
+  using ValTypeC = float;
+  using Shape_MNK = Shape<_16, _16, _8>;
+  using ThrID = Layout<_64>;
+  using ALayout = Layout<Shape<Shape<_16, _4>, _2>,
+                         Stride<Stride<_1, _32>, _16>>;
+  using BLayout = Layout<Shape<Shape<_16, _4>, _2>,
+                         Stride<Stride<_1, _32>, _16>>;
+  using CLayout = Layout<Shape<Shape<_16, _4>, _4>,
+                         Stride<Stride<_1, _64>, _16>>;
+};
+
+template <>
+struct MMA_Traits<GFX938_16x16x16_F32F16F16F32_NT_LIT>
+{
+  using ValTypeD = float;
+  using ValTypeA = half_t;
+  using ValTypeB = half_t;
+  using ValTypeC = float;
+  using Shape_MNK = Shape<_16, _16, _16>;
+  using ThrID = Layout<_64>;
+  using ALayout = Layout<Shape<Shape<_16, _4>, _4>,
+                         Stride<Stride<_1, _64>, _16>>;
+  using BLayout = Layout<Shape<Shape<_16, _4>, _4>,
+                         Stride<Stride<_1, _64>, _16>>;
+  using CLayout = Layout<Shape<Shape<_16, _4>, _4>,
+                         Stride<Stride<_1, _64>, _16>>;
+};
+
+template <>
+struct MMA_Traits<GFX938_16x16x16_F32BF16BF16F32_NT_LIT>
+{
+  using ValTypeD = float;
+  using ValTypeA = bfloat16_t;
+  using ValTypeB = bfloat16_t;
+  using ValTypeC = float;
+  using Shape_MNK = Shape<_16, _16, _16>;
+  using ThrID = Layout<_64>;
+  using ALayout = Layout<Shape<Shape<_16, _4>, _4>,
+                         Stride<Stride<_1, _64>, _16>>;
+  using BLayout = Layout<Shape<Shape<_16, _4>, _4>,
+                         Stride<Stride<_1, _64>, _16>>;
+  using CLayout = Layout<Shape<Shape<_16, _4>, _4>,
+                         Stride<Stride<_1, _64>, _16>>;
+};
+
+template <>
+struct MMA_Traits<GFX938_16x16x32_I32I8I8I32_NT_LIT>
+{
+  using ValTypeD = int32_t;
+  using ValTypeA = int8_t;
+  using ValTypeB = int8_t;
+  using ValTypeC = int32_t;
+  using Shape_MNK = Shape<_16, _16, _32>;
+  using ThrID = Layout<_64>;
+  using ALayout = Layout<Shape<Shape<_16, _4>, _8>,
+                         Stride<Stride<_1, _128>, _16>>;
+  using BLayout = Layout<Shape<Shape<_16, _4>, _8>,
+                         Stride<Stride<_1, _128>, _16>>;
+  using CLayout = Layout<Shape<Shape<_16, _4>, _4>,
+                         Stride<Stride<_1, _64>, _16>>;
+};
+
+template <>
+struct MMA_Traits<GFX938_16x16x32_I32U8U8I32_NT_LIT>
+{
+  using ValTypeD = int32_t;
+  using ValTypeA = uint8_t;
+  using ValTypeB = uint8_t;
+  using ValTypeC = int32_t;
+  using Shape_MNK = Shape<_16, _16, _32>;
+  using ThrID = Layout<_64>;
+  using ALayout = Layout<Shape<Shape<_16, _4>, _8>,
+                         Stride<Stride<_1, _128>, _16>>;
+  using BLayout = Layout<Shape<Shape<_16, _4>, _8>,
+                         Stride<Stride<_1, _128>, _16>>;
+  using CLayout = Layout<Shape<Shape<_16, _4>, _4>,
+                         Stride<Stride<_1, _64>, _16>>;
+};
+
+template <>
+struct MMA_Traits<GFX938_16x16x32_F32F8F8F32E4M3E4M3_NT_LIT>
+    : MMA_Traits<GFX938_16x16x32_I32U8U8I32_NT_LIT>
+{
+  using ValTypeD = float;
+  using ValTypeA = float_e4m3_t;
+  using ValTypeB = float_e4m3_t;
+  using ValTypeC = float;
+};
+
+template <>
+struct MMA_Traits<GFX938_16x16x32_F32F8F8F32E5M2E5M2_NT_LIT>
+    : MMA_Traits<GFX938_16x16x32_I32U8U8I32_NT_LIT>
+{
+  using ValTypeD = float;
+  using ValTypeA = float_e5m2_t;
+  using ValTypeB = float_e5m2_t;
+  using ValTypeC = float;
+};
+
+template <>
+struct MMA_Traits<GFX938_16x16x32_F32F8F8F32E4M3E5M2_NT_LIT>
+    : MMA_Traits<GFX938_16x16x32_I32U8U8I32_NT_LIT>
+{
+  using ValTypeD = float;
+  using ValTypeA = float_e4m3_t;
+  using ValTypeB = float_e5m2_t;
+  using ValTypeC = float;
+};
+
+template <>
+struct MMA_Traits<GFX938_16x16x32_F32F8F8F32E5M2E4M3_NT_LIT>
+    : MMA_Traits<GFX938_16x16x32_I32U8U8I32_NT_LIT>
+{
+  using ValTypeD = float;
+  using ValTypeA = float_e5m2_t;
+  using ValTypeB = float_e4m3_t;
+  using ValTypeC = float;
+};
+
+template <>
+struct MMA_Traits<GFX938_16x16x32_F32F8F8F32E4M3E4M3_NT_TRANSPOSED_LIT>
+    : MMA_Traits<GFX938_16x16x32_F32F8F8F32E4M3E4M3_NT_LIT>
+{
+  using CLayout = Layout<Shape<Shape<_16, _4>, _4>,
+                         Stride<Stride<_16, _4>, _1>>;
+};
+
+template <>
+struct MMA_Traits<GFX938_16x16x32_I32I8I8I32_NT_LIT0>
+    : MMA_Traits<GFX928_16x16x32_I32I8I8I32_NT> {};
+
+template <>
+struct MMA_Traits<GFX938_16x16x32_F32F8F8F32E4M3E4M3_NT_LIT0>
+    : MMA_Traits<GFX928_16x16x32_I32I8I8I32_NT> {
+  using ValTypeD = float;
+  using ValTypeA = float_e4m3_t;
+  using ValTypeB = float_e4m3_t;
+  using ValTypeC = float;
+};
+
+template <>
+struct MMA_Traits<GFX938_32x32x32_I32I8I8I32_NT_LIT>
+{
+  using ValTypeD = int32_t;
+  using ValTypeA = int8_t;
+  using ValTypeB = int8_t;
+  using ValTypeC = int32_t;
+  using Shape_MNK = Shape<_32, _32, _32>;
+  using ThrID = Layout<_64>;
+  using ALayout = Layout<
+      Shape<Shape<_16, _4>, Shape<_8, _2>>,
+      Stride<Stride<_2, _256>, Stride<_32, _1>>>;
+  using BLayout = ALayout;
+  using CLayout = Layout<
+      Shape<Shape<_16, _4>, Shape<_4, Shape<_2, _2>>>,
+      Stride<Stride<_2, _256>, Stride<_64, Stride<_1, _32>>>>;
+};
+
+template <>
+struct MMA_Traits<GFX938_32x32x32_I32U8U8I32_NT_LIT>
+    : MMA_Traits<GFX938_32x32x32_I32I8I8I32_NT_LIT>
+{
+  using ValTypeA = uint8_t;
+  using ValTypeB = uint8_t;
+};
+
+template <>
+struct MMA_Traits<GFX938_32x32x32_F32F8F8F32E4M3E4M3_NT_LIT>
+    : MMA_Traits<GFX938_32x32x32_I32I8I8I32_NT_LIT>
+{
+  using ValTypeD = float;
+  using ValTypeA = float_e4m3_t;
+  using ValTypeB = float_e4m3_t;
+  using ValTypeC = float;
+};
+
+template <>
+struct MMA_Traits<GFX938_32x32x32_F32F8F8F32E5M2E5M2_NT_LIT>
+    : MMA_Traits<GFX938_32x32x32_I32I8I8I32_NT_LIT>
+{
+  using ValTypeD = float;
+  using ValTypeA = float_e5m2_t;
+  using ValTypeB = float_e5m2_t;
+  using ValTypeC = float;
+};
+
+template <>
+struct MMA_Traits<GFX938_32x32x32_F32F8F8F32E4M3E5M2_NT_LIT>
+    : MMA_Traits<GFX938_32x32x32_I32I8I8I32_NT_LIT>
+{
+  using ValTypeD = float;
+  using ValTypeA = float_e4m3_t;
+  using ValTypeB = float_e5m2_t;
+  using ValTypeC = float;
+};
+
+template <>
+struct MMA_Traits<GFX938_32x32x32_F32F8F8F32E5M2E4M3_NT_LIT>
+    : MMA_Traits<GFX938_32x32x32_I32I8I8I32_NT_LIT>
+{
+  using ValTypeD = float;
+  using ValTypeA = float_e5m2_t;
+  using ValTypeB = float_e4m3_t;
+  using ValTypeC = float;
+};
+
+template <>
+struct MMA_Traits<GFX938_32x32x16_F32F16F16F32_NT_LIT>
+{
+  using ValTypeD = float;
+  using ValTypeA = half_t;
+  using ValTypeB = half_t;
+  using ValTypeC = float;
+  using Shape_MNK = Shape<_32, _32, _16>;
+  using ThrID = Layout<_64>;
+  using ALayout = Layout<Shape<Shape<_16, _4>, Shape<_4, _2>>,
+                         Stride<Stride<_2, _128>, Stride<_32, _1>>>;
+  using BLayout = Layout<Shape<Shape<_16, _4>, Shape<_4, _2>>,
+                         Stride<Stride<_2, _128>, Stride<_32, _1>>>;
+  using CLayout = Layout<Shape<Shape<_16, _4>, Shape<_8, _2>>,
+                         Stride<Stride<_2, _256>, Stride<_32, _1>>>;
+};
+
+template <>
+struct MMA_Traits<GFX938_32x32x16_F32BF16BF16F32_NT_LIT>
+{
+  using ValTypeD = float;
+  using ValTypeA = bfloat16_t;
+  using ValTypeB = bfloat16_t;
+  using ValTypeC = float;
+  using Shape_MNK = Shape<_32, _32, _16>;
+  using ThrID = Layout<_64>;
+  using ALayout = Layout<Shape<Shape<_16, _4>, Shape<_4, _2>>,
+                         Stride<Stride<_2, _128>, Stride<_32, _1>>>;
+  using BLayout = Layout<Shape<Shape<_16, _4>, Shape<_4, _2>>,
+                         Stride<Stride<_2, _128>, Stride<_32, _1>>>;
+  using CLayout = Layout<Shape<Shape<_16, _4>, Shape<_8, _2>>,
+                         Stride<Stride<_2, _256>, Stride<_32, _1>>>;
+};                         
 
 template <>
 struct MMA_Traits<GFX938_16x32x32_F32F8F8F32E4M3E4M3_NT_LIT> {

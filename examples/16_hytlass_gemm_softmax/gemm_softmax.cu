@@ -33,7 +33,9 @@
 
 */
 
+#include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <iostream>
 #include <vector>
 #include <limits>
@@ -48,7 +50,6 @@
 #include "hytlass/util/reference/host/gemm_complex.h"
 #include "hytlass/util/reference/device/gemm_complex.h"
 #include "hytlass/util/reference/host/tensor_reduce.h"
-#include "hytlass/util/reference/host/tensor_compare.h"
 #include "hytlass/util/reference/host/tensor_norm.h"
 #include "hytlass/util/reference/host/tensor_copy.h"
 #include "hytlass/util/reference/device/tensor_fill.h"
@@ -422,21 +423,24 @@ struct Testbed {
     return status;
   }
 
-  template<typename Element>
-  bool verify_tensor(std::vector<Element> vector_Input, \
-                       std::vector<Element> vector_Input_Ref) {
+  template <class Element>
+  bool verify_tensor(std::vector<Element> const& actual,
+                      std::vector<Element> const& reference) const {
+    if (actual.size() != reference.size()) {
+      std::cerr << "Tensor length mismatch. Actual " << actual.size()
+                << ", reference " << reference.size() << '\n';
+      return false;
+    }
 
-    auto size = int64_t((vector_Input.size() < vector_Input_Ref.size()) ? vector_Input.size() : vector_Input_Ref.size());
-    float abs_tol = options.tolerance;
-    float rel_tol = options.tolerance;
-    
-    for (int64_t i = 0; i < size; ++i) {
-      float diff = (float)(vector_Input.at(i) - vector_Input_Ref.at(i));
-      float abs_diff = fabs(diff);
-      float abs_ref = fabs((float)vector_Input_Ref.at(i));
-      float relative_diff = abs_ref > abs_tol ? abs_diff / abs_ref : 0;
-      if ( (isnan(abs_diff) || isinf(abs_diff)) ||  (abs_diff > rel_tol && relative_diff > rel_tol)) {
-        printf("diff = %f, {%f, %f}.\n", abs_diff, (float)(vector_Input.at(i)), (float)(vector_Input_Ref.at(i)));
+    float const tolerance = options.tolerance;
+    for (std::size_t i = 0; i < actual.size(); ++i) {
+      float const value = static_cast<float>(actual[i]);
+      float const expected = static_cast<float>(reference[i]);
+      float const abs_diff = std::abs(value - expected);
+      float const limit = std::max(tolerance, tolerance * std::abs(expected));
+      if (!std::isfinite(value) || !std::isfinite(expected) || abs_diff > limit) {
+        std::cerr << "Tensor mismatch at index " << i << ". Actual " << value
+                  << ", reference " << expected << ", absolute error " << abs_diff << '\n';
         return false;
       }
 
@@ -495,7 +499,7 @@ struct Testbed {
       std::vector<ElementD> matrix_D(layout_C.capacity(extent_C));
       hytlass::device_memory::copy_to_host(matrix_D.data(), block_D.get() + total_elements_D_per_batch * batch_idx, matrix_D.size());
 
-      std::vector<ElementD> matrix_Softmax(layout_C.capacity(extent_C));
+      std::vector<ElementSoftmax> matrix_Softmax(layout_C.capacity(extent_C));
       hytlass::device_memory::copy_to_host(matrix_Softmax.data(), block_Softmax.get() + total_elements_D_per_batch * batch_idx, matrix_Softmax.size());
 
       // Compute the norm
@@ -525,18 +529,9 @@ struct Testbed {
         }
       }
 
-      // Verification checks - set any of these to 'true' to override the verification checks.
-      bool verified_D = true;
-      bool verified_Softmax = true;
-
-      // Verify softmax output
-      if (!verified_D) {
-        verified_D = verify_tensor<ElementC>(matrix_D, matrix_D_Ref);
-      }
-
-      if (!verified_Softmax) {
-        verified_Softmax = verify_tensor<ElementSoftmax>(matrix_Softmax, matrix_Softmax_Ref);
-      }
+      bool const verified_D = verify_tensor<ElementD>(matrix_D, matrix_D_Ref);
+      bool const verified_Softmax =
+          verify_tensor<ElementSoftmax>(matrix_Softmax, matrix_Softmax_Ref);
 
       if (!verified_D || !verified_Softmax) {
 

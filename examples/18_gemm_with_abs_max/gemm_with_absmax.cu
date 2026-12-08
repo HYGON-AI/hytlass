@@ -782,5 +782,5 @@ int main(int argc, char const** argv) {
     std::cout << "Failed" << std::endl;
   }
 
-  return 0;
+  return passed ? 0 : 1;
 }

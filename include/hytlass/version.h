@@ -34,8 +34,8 @@
 #include <cstdint>
 #include <string>
 
-#define HYTLASS_MAJOR 3
-#define HYTLASS_MINOR 5
+#define HYTLASS_MAJOR 0
+#define HYTLASS_MINOR 2
 #define HYTLASS_PATCH 0
 
 #ifdef HYTLASS_VERSIONS_GENERATED
@@ -66,7 +66,9 @@ namespace hytlass {
   }
 
   inline std::string getVersionString() {
-    std::string version = "@HYTLASS_VERSION@";
+    std::string version = std::to_string(HYTLASS_MAJOR) + "." +
+                          std::to_string(HYTLASS_MINOR) + "." +
+                          std::to_string(HYTLASS_PATCH);
     if (getVersionBuild()) {
       version += "." + std::to_string(getVersionBuild());
     }
@@ -74,7 +76,7 @@ namespace hytlass {
   }
   
   inline std::string getGitRevision() {
-    return "@HYTLASS_REVISION@";
+    return HYTLASS_REVISION;
   }
 
 } // namespace hytlass

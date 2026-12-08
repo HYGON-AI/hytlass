@@ -29,12 +29,16 @@
  *
  **************************************************************************************************/
 /*! \file
-  \brief Functor performing elementwise operations used by epilogues.
+  \brief Architecture-neutral default vectorized collective epilogue.
 */
 
 #pragma once
 
 #include "hytlass/hytlass.h"
+#include "hytlass/detail/layout.hpp"
+#include "hytlass/epilogue/dispatch_policy.hpp"
+#include "hytlass/gemm/gemm.h"
+#include "hytlass/hip_host_adapter.hpp"
 #include "hute/numeric/integral_constant.hpp"
 #include "hute/tensor.hpp"
 
@@ -79,8 +83,7 @@ make_acc_tiled_smem_copy()
   constexpr int TileSizeM  = hute::size(TileM{});
   constexpr int TileSizeN   = hute::size(TileN{});
 
-  // Maximize the number of threads along the gmem major mode to promote coalesced reads
-  // While making sure our thread layout tiles the threadblock tile evenly
+  // Maximize threads along the GMEM major mode while tiling the CTA evenly.
 
   if constexpr (hytlass::gemm::detail::is_k_major<StrideType>()) {
     // K major thread layout for K major gmem
@@ -94,7 +97,7 @@ make_acc_tiled_smem_copy()
       Copy_Atom<UniversalCopy<AlignmentType>, Element>{},
       Layout<Shape <Int<threads_minor>,Int<threads_major>>,
              Stride<Int<threads_major>,                _1>>{},
-      Layout<Shape<Int<TileSizeM / threads_minor>,Int<Alignment>>>{});
+      Layout<Shape<_1, Int<Alignment>>>{});
   }
   else if constexpr (hytlass::gemm::detail::is_mn_major<StrideType>()) {
     // MN major thread layout for MN major gmem
@@ -105,10 +108,9 @@ make_acc_tiled_smem_copy()
     static_assert(threads_minor == 0 || (TileSizeN % threads_minor == 0));
     return make_tiled_copy(
         Copy_Atom<UniversalCopy<AlignmentType>, Element>{},
-        Layout<Shape <Int<threads_major>,Int<threads_minor>>,
+      Layout<Shape <Int<threads_major>,Int<threads_minor>>,
               Stride<                _1,Int<threads_major>>>{},
-          Layout<Shape<Int<Alignment>,Int<1>>>{});
-        // Layout<Shape<Int<Alignment>,Int<TileSizeN / threads_minor>>>{});
+      Layout<Shape<Int<Alignment>,Int<1>>>{});
   }
   else {
     static_assert(hute::is_void_v<Element>, "Unsupported gmem layout for automatic gmem tiled copy builder.");
@@ -133,9 +135,9 @@ template <
   class TiledCopyS2R_,
   class CopyAtomR2G_
 >
-class Epilogue {
+class DefaultVectorizedEpilogue {
 public:
-  using DispatchPolicy = VectorSpecialized;
+  using DispatchPolicy = DefaultVectorizedSpecialized;
   //
   // Type Aliases
   //
@@ -157,16 +159,14 @@ public:
 
   using GmemTiledCopyC = void;
   using GmemTiledCopyD = void;
-  
+
   static constexpr int kOutputAlignment = ThreadEpilogueOp::kCount;
   using AlignmentType = typename hute::uint_bit<sizeof_bits<ElementOutput>::value * kOutputAlignment>::type;
 
   static_assert(hute::rank(StrideC{}) == 3, "StrideCD must be rank-3: [M, N, L]");
   static_assert(hute::rank(StrideD{}) == 3, "StrideCD must be rank-3: [M, N, L]");
 
-  struct SharedStorage {
-      // hute::array_aligned<ElementAccumulator, hute::cosize_v<SmemLayout>> smem_epilogue;
-  };
+  struct SharedStorage {};
 
   // Host side epilogue arguments
   struct Arguments {
@@ -215,7 +215,7 @@ public:
   }
 
   HYTLASS_HOST_DEVICE
-  Epilogue(Params const& params_)
+  DefaultVectorizedEpilogue(Params const& params_)
       : params(params_), epilogue_op(params_.thread) { }
 
   HYTLASS_DEVICE
@@ -258,7 +258,7 @@ public:
     static_assert(hute::rank(BlockShapeMNK{}) == 3, "BlockShapeMNK must be rank 3");
     static_assert(hute::rank(BlockCoordMNKL{}) == 4, "BlockCoordMNKL must be rank 3");
 
-    // synchronizing function for smem reads/writes
+    // Synchronize shared-memory producer/consumer phases.
 #if HIP_BARRIER_ENABLED
     auto synchronize = [] () { hytlass::arch::NamedBarrier::sync(typename TiledCopyS2R::TiledNumThr{}, hytlass::arch::ReservedNamedBarriers::EpilogueBarrier); };
 #else
@@ -280,18 +280,7 @@ public:
     auto [m_coord, n_coord, k_coord, l_coord] = blk_coord_mnkl;
     Tensor gC = gC_mnl(_,_,m_coord,n_coord,l_coord);                                                   // (BLK_M,BLK_N)
     Tensor gD = gD_mnl(_,_,m_coord,n_coord,l_coord);                                                   // (BLK_M,BLK_N)
-    // // Construct a tensor in SMEM that we can partition for rearranging data
-/*
-    using MNK = typename TiledMma::TiledShape_MNK;
-    // 128x32
-    // using SmemLayoutC = decltype(make_layout(make_shape(get<0>(MNK{}), get<1>(MNK{})),
-    //                                         make_stride(Int<1>{}, get<0>(MNK{}))));
-    using SmemLayoutC = decltype(tiled_smem_acc_layout<StrideC, 
-                                                        ElementAccumulator,
-                                                        decltype(hute::get<0>(MNK{})),
-                                                        decltype(hute::get<1>(MNK{}))>());
-*/
-    using SmemLayoutC = decltype(tiled_smem_acc_layout<StrideC, 
+    using SmemLayoutC = decltype(tiled_smem_acc_layout<StrideC,
       ElementAccumulator,
       decltype(hute::tile_size<0>(TiledMma{})),
       decltype(hute::tile_size<1>(TiledMma{}))>());
@@ -299,10 +288,8 @@ public:
     using SmemArray =  hute::array_aligned<ElementAccumulator, hute::cosize_v<SmemLayoutC>>;
 
     SmemArray& smem_epilogue = *reinterpret_cast<SmemArray* >(smem_buf);
-    Tensor sC = make_tensor(make_smem_ptr(smem_epilogue.data()), SmemLayoutC{});  
+    Tensor sC = make_tensor(make_smem_ptr(smem_epilogue.data()), SmemLayoutC{});
 
-    // SharedStorage& storage = *reinterpret_cast<SharedStorage*>(smem_buf);
-    // Tensor sC = make_tensor(make_smem_ptr(storage.smem_epilogue.data()), SmemLayout{});              // (SMEM_M,SMEM_N)
     // Partition sC to match the accumulator partitioning
     auto tiled_r2s = make_tiled_copy_C(CopyAtomR2S{}, tiled_mma);
     auto tC     = tiled_r2s.get_thread_slice(thread_idx);
@@ -321,7 +308,6 @@ public:
                                               StrideC,
                                               decltype(hute::get<0>(SmemLayoutC{})),
                                               decltype(hute::get<1>(SmemLayoutC{}))>();
-    //  auto tiled_s2r  = TiledCopyS2R{};                                                      
     auto tD     = tiled_s2r.get_thread_slice(thread_idx);
     Tensor tDsC = tD.partition_S(sC);                                   //               ((Atom,AtomNum),ATOM_M,ATOM_N)
     Tensor tDgC = tD.partition_D(gCt);                                  // ((Atom,AtomNum),ATOM_M,ATOM_N,TILE_M,TILE_N)
@@ -363,7 +349,7 @@ public:
           }
           // Step 2. Wait for SMEM writes to complete
           synchronize();
-   
+
           // Step 3. Copy from SMEM into a fragment
           copy(tiled_s2r, tDsC, tDrC);
           // Step 4. Wait for SMEM reads to complete
@@ -372,17 +358,17 @@ public:
           Tensor tDcDmn = tDcD(_,_,_,step_m,step_n);
 
           if (epilogue_op.is_source_needed()) {
-            // source is needed
+            // Load and combine source C.
             Tensor tDgCmn = tDgC(_,_,_,step_m,step_n);
             HYTLASS_PRAGMA_UNROLL
-            for (int m = 0; m < size<1>(tDgDmn); ++m) 
+            for (int m = 0; m < size<1>(tDgDmn); ++m)
             {
               HYTLASS_PRAGMA_UNROLL
-              for (int n = 0; n < size<2>(tDgDmn); ++n) 
+              for (int n = 0; n < size<2>(tDgDmn); ++n)
               {
                 // Predication
                 if (get<0>(tDcDmn(0,m,n)) < get<0>(residue_mnk) &&
-                    get<1>(tDcDmn(0,m,n)) < get<1>(residue_mnk)) 
+                    get<1>(tDcDmn(0,m,n)) < get<1>(residue_mnk))
                 {
                   // Step 5. Elementwise operation with conversion
                   HYTLASS_PRAGMA_UNROLL
@@ -396,8 +382,8 @@ public:
             }
           }
           else {
-            // source is not needed, avoid load and lift compute
-            
+            // Skip source C when beta is zero.
+
             // Step 5. Elementwise operation with conversion
 
             HYTLASS_PRAGMA_UNROLL
@@ -405,19 +391,19 @@ public:
               tDrD(i) = epilogue_op(tDrC(i));
             }
             HYTLASS_PRAGMA_UNROLL
-            for (int m = 0; m < size<1>(tDgDmn); ++m) 
+            for (int m = 0; m < size<1>(tDgDmn); ++m)
             {
               HYTLASS_PRAGMA_UNROLL
-              for (int n = 0; n < size<2>(tDgDmn); ++n) 
+              for (int n = 0; n < size<2>(tDgDmn); ++n)
               {
                 // Predication
                 if (get<0>(tDcDmn(0,m,n)) < get<0>(residue_mnk) &&
-                    get<1>(tDcDmn(0,m,n)) < get<1>(residue_mnk)) 
+                    get<1>(tDcDmn(0,m,n)) < get<1>(residue_mnk))
                 {
-                  
+
                   // Step 6. Copy to GMEM
                   copy(CopyAtomR2G{},tDrD(_,m,n), tDgDmn(_,m,n));
-                 
+
                 }
               }
             }

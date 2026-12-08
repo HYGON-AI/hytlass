@@ -33,6 +33,8 @@
 
 #include <cstdint>
 
+#include <hute/config.hpp>
+
 #include <hytlass/numeric_types.h>
 
 namespace hute

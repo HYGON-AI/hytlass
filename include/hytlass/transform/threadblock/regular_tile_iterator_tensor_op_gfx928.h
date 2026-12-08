@@ -1434,18 +1434,11 @@ public:
         AccessType const* frag_ptr = reinterpret_cast<AccessType const*>(tmp_ptr + access_idx);
 
         AccessType *access_ptr = reinterpret_cast<AccessType *>(address_iterator_.get());
-        uint32_t ds_write_base = (uint32_t)(uintptr_t)access_ptr;
-        // The fragment is a 128-bit type, implemented by two 64-bit memory accesses
-        // whose addresses are always 128 bytes apart. Since the compiler may generates
-        // a ds_write2_b64 instruction for this pattern, inline assembly is used here.
-        // Synchronization must be handled externally via syncthreads().
-        asm volatile(
-          "ds_write_b64 %0 %1 offset:0\n\t"
-          "ds_write_b64 %0 %2 offset:128\n\t"
-          // "s_waitcnt lgkmcnt(0)\n\t"
-          :
-          : "v"(ds_write_base), "v"(*(frag_ptr)), "v"(*(frag_ptr+1))
-        );
+        // Keep the two 64-bit stores 128 bytes apart as separate LDS instructions.
+        // Compiler-visible stores let the threadblock barrier wait for their completion.
+        access_ptr[0] = frag_ptr[0];
+        asm volatile("" ::: "memory");
+        access_ptr[16] = frag_ptr[1];
         ++address_iterator_;
       }
     }

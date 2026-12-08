@@ -73,7 +73,7 @@ struct HipHostAdapter {
   //
 
   /// Handles
-  void        *kernel_handles[kMaximumKernelCount];
+  void        *kernel_handles[kMaximumKernelCount]{};
   int32_t      kernel_count = 0;
 
   //
@@ -90,7 +90,7 @@ struct HipHostAdapter {
   inline HipHostAdapter(const HipHostAdapter & rhs):
     kernel_count(rhs.kernel_count)
   {
-    HYTLASS_ASSERT(rhs.kernel_count >= 0 && rhs.kernel_count < kMaximumKernelCount);
+    HYTLASS_ASSERT(rhs.kernel_count >= 0 && rhs.kernel_count <= kMaximumKernelCount);
     for (int32_t i = 0; i < rhs.kernel_count && i < kMaximumKernelCount; ++i) {
       kernel_handles[i] = rhs.kernel_handles[i];
     }
@@ -99,7 +99,7 @@ struct HipHostAdapter {
   /// Copy Assignment
   inline HipHostAdapter& operator=(const HipHostAdapter & rhs) {
 
-    HYTLASS_ASSERT(rhs.kernel_count >= 0 && rhs.kernel_count < kMaximumKernelCount);
+    HYTLASS_ASSERT(rhs.kernel_count >= 0 && rhs.kernel_count <= kMaximumKernelCount);
     for (int32_t i = 0; i < rhs.kernel_count && i < kMaximumKernelCount; ++i) {
       kernel_handles[i] = rhs.kernel_handles[i];
     }
@@ -111,7 +111,7 @@ struct HipHostAdapter {
   inline HipHostAdapter(HipHostAdapter && rhs):
     kernel_count(rhs.kernel_count)
   {
-    HYTLASS_ASSERT(rhs.kernel_count >= 0 && rhs.kernel_count < kMaximumKernelCount);
+    HYTLASS_ASSERT(rhs.kernel_count >= 0 && rhs.kernel_count <= kMaximumKernelCount);
     for (int32_t i = 0; i < rhs.kernel_count && i < kMaximumKernelCount; ++i) {
       kernel_handles[i] = rhs.kernel_handles[i];
     }
@@ -120,7 +120,7 @@ struct HipHostAdapter {
   /// Move assignment
   inline HipHostAdapter& operator=(HipHostAdapter && rhs) {
 
-    HYTLASS_ASSERT(rhs.kernel_count >= 0 && rhs.kernel_count < kMaximumKernelCount);
+    HYTLASS_ASSERT(rhs.kernel_count >= 0 && rhs.kernel_count <= kMaximumKernelCount);
     for (int32_t i = 0; i < rhs.kernel_count && i < kMaximumKernelCount; ++i) {
       kernel_handles[i] = rhs.kernel_handles[i];
     }
@@ -137,7 +137,7 @@ struct HipHostAdapter {
   ): 
     kernel_count(kernel_count_)
   {
-    HYTLASS_ASSERT(kernel_count >= 0);
+    HYTLASS_ASSERT(kernel_count >= 0 && kernel_count <= kMaximumKernelCount);
     for (int32_t i = 0; i < kernel_count && i < kMaximumKernelCount; ++i) {
       kernel_handles[i] = kernel_handles_[i];
     }

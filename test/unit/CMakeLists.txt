@@ -60,8 +60,6 @@ target_link_libraries(
   hytlass_test_unit_infra
   )
 
-set(HYTLASS_TEST_UNIT_RESULTS_CACHE_DIR ${CMAKE_CURRENT_LIST_DIR}/data/hashes)
-
 function(hytlass_test_unit_add_executable NAME)
 
   set(options WITHOUT_HIP)
@@ -70,8 +68,6 @@ function(hytlass_test_unit_add_executable NAME)
   cmake_parse_arguments(_ "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
 
   hytlass_add_executable(${NAME} ${__UNPARSED_ARGUMENTS} BATCH_SOURCES OFF)
-
-  target_compile_definitions(${NAME} PUBLIC HYTLASS_TARGET_NAME="${NAME}")
 
   target_include_directories(
     ${NAME}
@@ -103,19 +99,12 @@ function(hytlass_test_unit_add_executable NAME)
   target_compile_options(${NAME} PUBLIC -I${CMAKE_SOURCE_DIR}/googletest/googletest/include)
   string(REGEX REPLACE hytlass_ "" NAME_STEM ${NAME})
 
-  set(RESULT_CACHE_FILE "${HYTLASS_TEST_UNIT_RESULTS_CACHE_DIR}/cached_results_${NAME}.txt")
-
-  if (EXISTS ${RESULT_CACHE_FILE})
-    set(RESULT_CACHE_FILE_ARGS RESULT_CACHE_FILE ${RESULT_CACHE_FILE})
-  endif()
-
   set(HYTLASS_TEST_UNIT_TEST_COMMAND_OPTIONS --gtest_output=xml:${NAME_STEM}.gtest.xml)
 
   hytlass_add_executable_tests(
     ${NAME_STEM} ${NAME}
     TEST_SETS_SUPPORTED ${__TEST_SETS_SUPPORTED}
     TEST_COMMAND_OPTIONS HYTLASS_TEST_UNIT_TEST_COMMAND_OPTIONS
-    ${RESULT_CACHE_FILE_ARGS}
     )
 
 endfunction()

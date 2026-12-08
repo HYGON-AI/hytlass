@@ -7820,13 +7820,13 @@ struct Matrix<Element_, 3, 3> {
     Element c = fast_cos(theta);
     Element s = fast_sin(theta);
 
-    Element one_minus_cos = Element(1) - fast_cos(theta);
+    Element one_minus_cos = Element(1) - c;
 
     Matrix m;
 
-    m.set_slice3x3({
+    m.set_slice_3x3({
       c + x * x * one_minus_cos, x * y * one_minus_cos - z * s, x * z * one_minus_cos + y * s,
-      y * x * one_minus_cos * z * s, c + y * y * one_minus_cos, y * z * one_minus_cos - x * s,
+      y * x * one_minus_cos + z * s, c + y * y * one_minus_cos, y * z * one_minus_cos - x * s,
       z * x * one_minus_cos - y * s, z * y * one_minus_cos + x * s, c + z * z * one_minus_cos
     });
 
@@ -7844,7 +7844,7 @@ struct Matrix<Element_, 3, 3> {
 
     Matrix m = Matrix::identity();
 
-    m.set_slice3x3({
+    m.set_slice_3x3({
       Element(1) - Element(2) * a * a, Element(-2) * a * b, Element(-2) * a * c,
       Element(-2) * a * b, Element(1) - Element(2) * b * b, Element(-2) * b * c,
       Element(-2) * a * c, Element(-2) * b * c, Element(1) - Element(2) * c * c
@@ -13993,23 +13993,8 @@ struct Matrix<Element_, 4, 4> {
   /// Returns a 4-by-4 rotation matrix around a unit-length axis
   HYTLASS_HOST_DEVICE
   static Matrix rotation(Element theta, Matrix<Element, 3, 1> const &u) {
-    Element x = u.data[0];
-    Element y = u.data[1];
-    Element z = u.data[2];
-
-    Element c = fast_cos(theta);
-    Element s = fast_sin(theta);
-
-    Element one_minus_cos = Element(1) - fast_cos(theta);
-
-    Matrix m;
-
-    m.set_slice3x3({
-      c + x * x * one_minus_cos, x * y * one_minus_cos - z * s, x * z * one_minus_cos + y * s,
-      y * x * one_minus_cos * z * s, c + y * y * one_minus_cos, y * z * one_minus_cos - x * s,
-      z * x * one_minus_cos - y * s, z * y * one_minus_cos + x * s, c + z * z * one_minus_cos
-    });
-
+    Matrix m = Matrix::identity();
+    m.set_slice_3x3(Matrix<Element, 3, 3>::rotation(theta, u));
     return m;
   }
 
@@ -14017,19 +14002,8 @@ struct Matrix<Element_, 4, 4> {
   /// unit-length normal vector n_unit
   HYTLASS_HOST_DEVICE
   static Matrix reflection(Matrix<Element, 3, 1> const &n_unit) {
-
-    Element a = n_unit.data[0];
-    Element b = n_unit.data[1];
-    Element c = n_unit.data[2];
-
     Matrix m = Matrix::identity();
-
-    m.set_slice3x3({
-      Element(1) - Element(2) * a * a, Element(-2) * a * b, Element(-2) * a * c,
-      Element(-2) * a * b, Element(1) - Element(2) * b * b, Element(-2) * b * c,
-      Element(-2) * a * c, Element(-2) * b * c, Element(1) - Element(2) * c * c
-    });
-
+    m.set_slice_3x3(Matrix<Element, 3, 3>::reflection(n_unit));
     return m;
   }
 

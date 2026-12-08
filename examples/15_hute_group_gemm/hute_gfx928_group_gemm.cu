@@ -250,7 +250,7 @@ struct Options {
         return;
       }
     }
-    else {
+    else if (groups > 0) {
       randomize_problems(cmd);
     }
   }
@@ -268,10 +268,10 @@ struct Options {
       int n = cmd_line_n;
       int k = cmd_line_k;
       if (m < 1) {
-        m = ((rand() % 512) + 1);
+        m = AlignmentA * (rand() % (512 / AlignmentA) + 1);
       }
       if (n < 1) {
-        n = ((rand() % 512) + 1);
+        n = AlignmentB * (rand() % (512 / AlignmentB) + 1);
       }
       if (k < 1) {
         k = alignment * ((rand() % 64) + 1);
@@ -613,14 +613,13 @@ int run(Options &options, bool host_problem_shapes_available = true)
   // Create a structure of gemm kernel arguments suitable for invoking an instance of Gemm
   auto arguments = args_from_options(options, host_problem_shapes_available);
 
+  HYTLASS_CHECK(gemm.can_implement(arguments));
+
   // Using the arguments, query for extra workspace required for matrix multiplication computation
   size_t workspace_size = Gemm::get_workspace_size(arguments);
 
   // Allocate workspace memory
   hytlass::device_memory::allocation<uint8_t> workspace(workspace_size);
-
-  // Check if the problem size is supported or not
-  HYTLASS_CHECK(gemm.can_implement(arguments));
 
   // Initialize HYTLASS kernel with arguments and workspace pointer
   HYTLASS_CHECK(gemm.initialize(arguments, workspace.get()));
@@ -685,6 +684,11 @@ int main(int argc, char const **args) {
   if (options.help) {
     options.print_usage(std::cout) << std::endl;
     return 0;
+  }
+
+  if (options.problem_sizes_host.empty()) {
+    std::cerr << "No grouped GEMM problems were provided.\n";
+    return 1;
   }
 
   //

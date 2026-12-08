@@ -45,6 +45,8 @@
 #include "hytlass/gemm/gemm.h"
 #include "hytlass/gemm/threadblock/mma_base.h"
 
+#include "hute/arch/synchronization.hpp"
+
 
 
 /////////////////////////////////////////////////////////////////////////////////////////////////
@@ -182,9 +184,8 @@ public:
 
   HYTLASS_DEVICE
   void gemm_wait() {
-    asm volatile("s_waitcnt lgkmcnt(0)\n\t"
-                 "s_barrier \n\t"
-                 : : : "memory");
+    hute::wait_lgkmcnt<0>();
+    hute::s_barrier();
     // __syncthreads();
   }
 

@@ -32,6 +32,7 @@
 #pragma once
 
 #include "hute/container/tuple.hpp"
+#include "hute/numeric/numeric_types.hpp"
 
 /////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -55,8 +56,21 @@ public:
                                     void>;
 };
 
+template <size_t I>
+struct deduce_mixed_width_dtype<I, hute::tuple<>> {
+  using type = void;
+};
+
 template <size_t I, class Tuple>
 using deduce_mixed_width_dtype_t = typename deduce_mixed_width_dtype<I, Tuple>::type;
+
+template <class T>
+inline constexpr bool is_mixed_input_fp8_v =
+    hute::is_same_v<T, float_e4m3_t> || hute::is_same_v<T, float_e5m2_t>;
+
+template <class T>
+inline constexpr bool is_mixed_input_integer_v =
+    hute::is_same_v<T, int8_t> || hute::is_same_v<T, uint8_t>;
 
 } // namespace detail
 

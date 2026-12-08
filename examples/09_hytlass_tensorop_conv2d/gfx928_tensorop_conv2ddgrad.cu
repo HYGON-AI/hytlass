@@ -611,6 +611,10 @@ int main(int argc, char const **args) {
   Result::print_header(std::cout, options) << std::endl;
   result.print(std::cout, 1, options) << std::endl;
 
+  if (result.status != hytlass::Status::kSuccess || result.error != hipSuccess ||
+      (options.reference_check && result.reference_check != hytlass::Status::kSuccess)) {
+    return 1;
+  }
   return 0;
 }
 

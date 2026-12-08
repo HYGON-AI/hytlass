@@ -32,8 +32,10 @@
 #pragma once
 
 #include <hute/arch/mma.hpp>
+#include <hute/arch/util.hpp>
 
-#include <hute/tensor.hpp>
+#include <hute/pointer.hpp>
+#include <hute/tensor_impl.hpp>
 
 namespace hute
 {

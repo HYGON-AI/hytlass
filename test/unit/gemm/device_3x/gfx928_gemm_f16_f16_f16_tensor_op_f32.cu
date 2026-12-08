@@ -44,7 +44,7 @@
 #include "hytlass/gemm/kernel/gemm_universal.hpp"
 #include "hytlass/epilogue/collective/collective_builder.hpp"
 #include "hytlass/gemm/collective/collective_builder.hpp"
-#include "hytlass/epilogue/collective/gfx928_epilogue_vectorized.hpp"
+#include "hytlass/epilogue/collective/default_vectorized_epilogue.hpp"
 #include "hytlass/epilogue/collective/default_epilogue.hpp"
 #include "hytlass/epilogue/thread/linear_combination.h"
 
@@ -495,4 +495,3 @@ TEST(GFX928_Device_Gemm_f16n_f16n_f16n_tensor_op_f32, 64x64x64) {
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////////
-

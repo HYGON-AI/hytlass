@@ -45,7 +45,7 @@
 #include "hytlass/gemm/kernel/tile_scheduler.hpp"
 #include "hytlass/gemm/collective/collective_builder.hpp"
 #include "hytlass/epilogue/collective/collective_builder.hpp"
-#include "hytlass/epilogue/collective/gfx928_epilogue_vectorized.hpp"
+#include "hytlass/epilogue/collective/default_vectorized_epilogue.hpp"
 #include "hytlass/epilogue/collective/default_epilogue.hpp"
 #include "hytlass/epilogue/thread/linear_combination.h"
 
@@ -231,4 +231,3 @@ TEST(GFX928_Device_Gemm_s8n_s8n_s8n_tensor_op_s32_stream_k, 256x128x64) {
   EXPECT_TRUE(test::gemm::device::TestAll<Gemm>(1.0, 0.0));
   EXPECT_TRUE(test::gemm::device::TestAll<Gemm>(1.0, 1.0));
 }
-

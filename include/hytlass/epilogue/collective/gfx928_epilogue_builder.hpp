@@ -33,7 +33,10 @@
 #include "hytlass/detail/dependent_false.hpp"
 #include "hytlass/detail/layout.hpp"
 #include "hytlass/epilogue/dispatch_policy.hpp"
-#include "hytlass/epilogue/collective/collective_epilogue.hpp"
+#include "hytlass/epilogue/collective/default_epilogue.hpp"
+#include "hytlass/epilogue/collective/default_epilogue_array.hpp"
+#include "hytlass/epilogue/collective/default_vectorized_epilogue.hpp"
+#include "hytlass/epilogue/collective/default_vectorized_epilogue_array.hpp"
 #include "hytlass/epilogue/thread/linear_combination.h"
 #include "hytlass/epilogue/thread/linear_combination_generic.h"
 #include "hytlass/epilogue/thread/linear_combination_bias_elementwise.h"
@@ -149,8 +152,8 @@ struct CollectiveBuilder<
     AlignmentD,
     EpilogueSchedule,
     fusion::LinearCombination<ElementD,ElementCompute,ElementC_,ElementCompute,RoundStyle>,
-    hute::enable_if_t<hute::is_same_v<EpilogueSchedule, VectorSpecialized> ||
-                      hute::is_same_v<EpilogueSchedule, PtrArrayVectorSpecialized> >> {
+    hute::enable_if_t<hute::is_same_v<EpilogueSchedule, DefaultVectorizedSpecialized> ||
+                      hute::is_same_v<EpilogueSchedule, PtrArrayDefaultVectorizedSpecialized> >> {
   // Passing void C disables source load
   using ElementC = hute::conditional_t<hute::is_void_v<ElementC_>,
       ElementD, ElementC_>; // prevents hute breakages
@@ -177,8 +180,8 @@ struct CollectiveBuilder<
   using TiledCopyS2R = void;
 
   using CollectiveOp = hute::conditional_t<
-      hute::is_same_v<EpilogueSchedule, VectorSpecialized>,
-      hytlass::epilogue::collective::Epilogue<
+      hute::is_same_v<EpilogueSchedule, DefaultVectorizedSpecialized>,
+      hytlass::epilogue::collective::DefaultVectorizedEpilogue<
                             hytlass::detail::TagToStrideC_t<GmemLayoutTagC>,
                             hytlass::detail::TagToStrideC_t<GmemLayoutTagD>,
                             ThreadOp,
@@ -187,7 +190,7 @@ struct CollectiveBuilder<
                             TiledCopyS2R,                     // Value layout
                             Copy_Atom<UniversalCopy<AlignmentTypeD>, ElementD>                                    // R2G with S2R_dst layout
                             >,
-      hytlass::epilogue::collective::EpilogueArray<
+      hytlass::epilogue::collective::DefaultVectorizedEpilogueArray<
                             hytlass::detail::TagToStrideC_t<GmemLayoutTagC>,
                             hytlass::detail::TagToStrideC_t<GmemLayoutTagD>,
                             ThreadOp,
@@ -232,9 +235,8 @@ struct CollectiveBuilder<
     FusionOperation,
     void> {
 private:
-  // Pick No-Smem epilogue as the Auto Epilogue Schedule (Auto schedules do not guarantee best performance) 
-  // since TMA epilogues are not compatible with non-TMA non-WS mainloops
-  using EpilogueSchedule = VectorSpecialized;
+  // Pick LDS-vectorized epilogue as the Auto epilogue schedule.
+  using EpilogueSchedule = DefaultVectorizedSpecialized;
   using _CollectiveBuilder = CollectiveBuilder<
     arch::Gfx928,
     arch::OpClassTensorOp,

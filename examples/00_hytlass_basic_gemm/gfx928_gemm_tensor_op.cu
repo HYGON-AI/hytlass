@@ -433,7 +433,7 @@ int run(Options &options) {
 
   printf("hytlass gemm: [%6.1f]GFlop/s (%6.4f)ms\n", gflops / hytlass_time, hytlass_time * 1000);
 
-  return 0;
+  return passed ? 0 : 1;
 }
 
 int main(int argc, const char **argv) {

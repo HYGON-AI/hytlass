@@ -74,8 +74,7 @@ public:
   void fetch() {
     if (wait_thread) {
 #ifdef __HIPCC__
-      __builtin_hcu_buffer_wbinvl1_vol();
-      state = *lock;
+      state = __hip_atomic_load(lock, __ATOMIC_ACQUIRE, __HIP_MEMORY_SCOPE_AGENT);
 #endif
     }
   }
@@ -103,7 +102,7 @@ public:
 
     if (wait_thread) {
 #ifdef __HIPCC__
-      *lock = status;
+      __hip_atomic_store(lock, status, __ATOMIC_RELEASE, __HIP_MEMORY_SCOPE_AGENT);
 #endif
     }
   }

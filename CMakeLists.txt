@@ -30,17 +30,6 @@
 cmake_minimum_required(VERSION 3.19 FATAL_ERROR)
 cmake_policy(SET CMP0112 NEW)
 
-find_program(HIP_COMPILER_PATH hipcc)
-if(HIP_COMPILER_PATH)
-    get_filename_component(DTK_ROOT_DIR "${HIP_COMPILER_PATH}" DIRECTORY)
-    get_filename_component(DTK_ROOT_DIR "${DTK_ROOT_DIR}/.." REALPATH)
-    message(STATUS "DTK_ROOT_DIR is set to ${DTK_ROOT_DIR}")
-else()
-    message(FATAL_ERROR "hipcc not found in the environment path.")
-endif()
-# use hipcc as default compiler
-set(CMAKE_CXX_COMPILER "${HIP_COMPILER_PATH}")
-
 # for hipcomplex support
 add_definitions(-DROCM_MATHLIBS_API_USE_HIP_COMPLEX=1)
 
@@ -70,9 +59,37 @@ message(STATUS "HYTLASS ${_HYTLASS_VERSION_MAJOR}.${_HYTLASS_VERSION_MINOR}.${_H
 
 ## HYTLASS PROJECT #############################################################
 
-project(HYTLASS VERSION ${_HYTLASS_VERSION_MAJOR}.${_HYTLASS_VERSION_MINOR}.${_HYTLASS_VERSION_PATCH} LANGUAGES CXX)
+project(HYTLASS VERSION ${_HYTLASS_VERSION_MAJOR}.${_HYTLASS_VERSION_MINOR}.${_HYTLASS_VERSION_PATCH} LANGUAGES NONE)
 
 ################################################################################
+
+# Read the toolchain file before choosing a default, then let CMake test that exact compiler.
+if(NOT DEFINED CMAKE_CXX_COMPILER)
+  if(DEFINED AICC_COMPILER_PATH)
+    set(CMAKE_CXX_COMPILER "${AICC_COMPILER_PATH}")
+  elseif("$ENV{CXX}" STREQUAL "")
+    find_program(_HYTLASS_AICC NAMES aicc)
+    if(NOT _HYTLASS_AICC)
+      find_program(_HYTLASS_AICC NAMES aicc PATHS /opt/dtk/bin
+        NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+    endif()
+    set(CMAKE_CXX_COMPILER "${_HYTLASS_AICC}")
+    unset(_HYTLASS_AICC CACHE)
+    if(NOT CMAKE_CXX_COMPILER)
+      message(FATAL_ERROR
+        "HYTLASS could not find DTK aicc in the CMake program search paths or at /opt/dtk/bin/aicc.\n"
+        "Add the DTK bin directory to PATH or set -DAICC_COMPILER_PATH=/path/to/dtk/bin/aicc.")
+    endif()
+  endif()
+endif()
+enable_language(CXX)
+if(NOT CMAKE_CXX_COMPILER MATCHES "/aicc(\\.exe)?$" OR NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+  message(FATAL_ERROR "HYTLASS requires DTK aicc with a Clang backend. CMake selected '${CMAKE_CXX_COMPILER}' (${CMAKE_CXX_COMPILER_ID}).")
+endif()
+get_filename_component(DTK_BIN_DIR "${CMAKE_CXX_COMPILER}" DIRECTORY)
+get_filename_component(DTK_ROOT_DIR "${DTK_BIN_DIR}/.." REALPATH)
+message(STATUS "Using DTK aicc: ${CMAKE_CXX_COMPILER} (DTK root: ${DTK_ROOT_DIR})")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -D__HIP_HCC_COMPAT_MODE__=1")
 
 include(${CMAKE_CURRENT_SOURCE_DIR}/HIP.cmake)
 
@@ -85,23 +102,6 @@ if(AMD_WARP_SYNC_PATH)
   add_definitions(-DHIP_ENABLE_WARP_SYNC_BUILTINS)
 endif()
 
-if( CMAKE_CXX_COMPILER MATCHES ".*/hipcc$")
-  execute_process(COMMAND ${CMAKE_CXX_COMPILER} "--version" OUTPUT_VARIABLE CXX_OUTPUT
-                  OUTPUT_STRIP_TRAILING_WHITESPACE
-                  ERROR_STRIP_TRAILING_WHITESPACE)
-  string(REGEX MATCH "[A-Za-z]* ?clang version" TMP_CXX_VERSION ${CXX_OUTPUT})
-  string(REGEX MATCH "[A-Za-z]+" CXX_VERSION_STRING ${TMP_CXX_VERSION})
-endif()
-
-# add compiler check
-if( CXX_VERSION_STRING MATCHES "clang" )
-  message( STATUS "Use hip-clang to build for HCU backend" )
-  set ( CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -D__HIP_HCC_COMPAT_MODE__=1" )
-elseif( CXX_VERSION_STRING MATCHES "hipcc" )
-  message(FATAL_ERROR "Don't support for hipcc")
-else()
-  message(FATAL_ERROR "Unsupport compiler ${CMAKE_CXX_COMPILER}. Only support for hip-clang")
-endif()
 find_package(Doxygen QUIET)
 
 ################################################################################
@@ -175,7 +175,9 @@ if (NOT DEFINED HYTLASS_HIPCC_ARCHS_SUPPORTED)
 endif()
 
 set(HYTLASS_HIPCC_ARCHS ${HYTLASS_HIPCC_ARCHS_SUPPORTED} CACHE STRING "The Gfx architectures requested.")
-set(HYTLASS_HIPCC_ARCHS_ENABLED ${HYTLASS_HIPCC_ARCHS} CACHE STRING "The Gfx architectures to build code for.")
+if(NOT DEFINED HYTLASS_HIPCC_ARCHS_ENABLED)
+  set(HYTLASS_HIPCC_ARCHS_ENABLED "${HYTLASS_HIPCC_ARCHS}")
+endif()
 
 # Find unsupported and deprecated compute capabilities
 if (HYTLASS_HIPCC_ARCHS_SUPPORTED)
@@ -289,16 +291,9 @@ set(HYTLASS_PROBLEM_SIZE_PATH "" CACHE STRING "Comma defined from which path dat
 
 ################################################################################
 
-set(HYTLASS_TEST_ENABLE_CACHED_RESULTS OFF CACHE BOOL "Enable caching and reuse of test results in unit tests")
-
 set_property(CACHE HYTLASS_TEST_LEVEL PROPERTY STRINGS 0 1 2)
 
 list(APPEND HYTLASS_HIP_HIPCC_FLAGS -DHYTLASS_TEST_LEVEL=${HYTLASS_TEST_LEVEL})
-
-if (HYTLASS_TEST_ENABLE_CACHED_RESULTS)
-  message(STATUS "Enable caching of reference results in conv unit tests")
-  list(APPEND HYTLASS_HIP_HIPCC_FLAGS -DHYTLASS_TEST_ENABLE_CACHED_RESULTS=1)
-endif()
 
 set(HYTLASS_CONV_UNIT_TEST_RIGOROUS_SIZE_ENABLED ON CACHE BOOL "Enable/Disable rigorous conv problem sizes in conv unit tests")
 
@@ -388,7 +383,7 @@ endif()
 list(APPEND HYTLASS_HIP_HIPCC_FLAGS -Wno-sign-conversion -Wno-shorten-64-to-32 -Wno-implicit-float-conversion -Wno-implicit-int-conversion -Wno-return-type)
 
 if(HYTLASS_HIP_HIPCC_FLAGS)
-  message(STATUS "Using hipcc flags: ${HYTLASS_HIP_HIPCC_FLAGS}")
+  message(STATUS "Using HIP compile flags: ${HYTLASS_HIP_HIPCC_FLAGS}")
 endif()
 
 # Support for 128-bit integers if using HYGON C++ compiler 
@@ -533,6 +528,7 @@ if (NOT DEFINED HYTLASS_REVISION)
 
   execute_process(
     COMMAND ${GIT_EXECUTABLE} rev-parse --short HEAD
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
     RESULT_VARIABLE HYTLASS_REVISION_RESULT
     OUTPUT_VARIABLE HYTLASS_REVISION
     OUTPUT_STRIP_TRAILING_WHITESPACE
@@ -690,13 +686,11 @@ function(hytlass_add_executable_tests NAME TARGET)
 #   options given. If this option is not used, a single test with no arguments is generated.
 # TEST_COMMAND_OPTIONS_PREFIX: If provided, is added as a prefix to each TEST_COMMAND_OPTIONS value for 
 #   generating the full variable name to be referenced.
-# RESULT_CACHE_FILE: A file to be installed alongside the test executable with pre-computed
-#   test results to speed up test runtime.
 # TEST_SETS_SUPPORTED: A list of test set names these tests support. 
 # 
 
   set(options DISABLE_EXECUTABLE_INSTALL_RULE)
-  set(oneValueArgs DISABLE_TESTS RESULT_CACHE_FILE TEST_COMMAND_OPTIONS_PREFIX)
+  set(oneValueArgs DISABLE_TESTS TEST_COMMAND_OPTIONS_PREFIX)
   set(multiValueArgs DEPENDS DEPENDEES TEST_COMMAND_OPTIONS TEST_SETS_SUPPORTED)
   cmake_parse_arguments(_ "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
 
@@ -713,17 +707,6 @@ function(hytlass_add_executable_tests NAME TARGET)
 
   set(TEST_SETS_SUPPORTED ${__TEST_SETS_SUPPORTED})
 
-  if (__RESULT_CACHE_FILE)
-
-    add_custom_command(
-      TARGET ${TARGET}
-      POST_BUILD
-      COMMAND ${CMAKE_COMMAND}
-      ARGS -E copy ${__RESULT_CACHE_FILE} "$<TARGET_FILE_DIR:${TARGET}>"
-      )
-
-  endif()
-
   if (NOT __DISABLE_EXECUTABLE_INSTALL_RULE AND HYTLASS_INSTALL_TESTS)
   
     # file(RELATIVE_PATH CMAKE_CURRENT_BINARY_RELATIVE_DIR ${CMAKE_BINARY_DIR} ${CMAKE_CURRENT_BINARY_DIR})
@@ -733,15 +716,6 @@ function(hytlass_add_executable_tests NAME TARGET)
       RUNTIME DESTINATION ${HYTLASS_TEST_INSTALL_BINDIR}
       )
 
-    if (__RESULT_CACHE_FILE)
-
-     install(
-       FILES ${__RESULT_CACHE_FILE}
-       DESTINATION ${HYTLASS_TEST_INSTALL_BINDIR}/
-       )
-
-    endif()
-  
   endif()
 
   if (NOT __TEST_COMMAND_OPTIONS)

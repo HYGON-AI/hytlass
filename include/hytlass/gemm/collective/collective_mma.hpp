@@ -31,6 +31,7 @@
  **************************************************************************************************/
 #pragma once
 
+#include "hute/tensor.hpp"
 #include "hytlass/detail/dependent_false.hpp"
 
 /////////////////////////////////////////////////////////////////////////////////////////////////
@@ -67,4 +68,8 @@ struct CollectiveMma {
 /////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "hytlass/gemm/collective/mma_twostage.hpp"
+#include "hytlass/gemm/collective/mma_twostage_mixed_input.hpp"
+#include "hytlass/gemm/collective/mma_direct_lds_multistage.hpp"
+#include "hytlass/gemm/collective/mma_mls_multistage.hpp"
+#include "hytlass/gemm/collective/mma_mls_multistage_mixed_input.hpp"
 /////////////////////////////////////////////////////////////////////////////////////////////////

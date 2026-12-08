@@ -37,6 +37,7 @@ add_custom_target(
   hytlass_test_unit_gemm
   DEPENDS
   hytlass_test_unit_gemm_thread
+  hytlass_test_unit_gemm_thread_host
   hytlass_test_unit_gemm_warp
   hytlass_test_unit_gemm_threadblock
   hytlass_test_unit_gemm_device

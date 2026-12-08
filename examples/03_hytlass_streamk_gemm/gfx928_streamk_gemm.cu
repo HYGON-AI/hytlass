@@ -468,14 +468,16 @@ int main(int argc, const char **argv) {
   // Evaluate HYTLASS kernels
   //
 
-  // Test default operation
+  // Optional results default to passing when the default cases are skipped.
+  Result streamk_default;
+  Result streamk_dp;
   if (options.split_k_factor == 1) {
 
-    Result streamk_default  = run<DeviceGemmStreamK>("StreamK GEMM with default load-balancing", options);
+    streamk_default = run<DeviceGemmStreamK>("StreamK GEMM with default load-balancing", options);
 
     // Show that StreamK can emulate basic data-parallel GEMM when we set the number of SMs to load-balance across = 1
     options.avail_sms       = 1;        // Set loadbalancing width to 1 SM (no load balancing)
-    Result streamk_dp       = run<DeviceGemmStreamK>("StreamK emulating basic data-parallel GEMM", options);
+    streamk_dp              = run<DeviceGemmStreamK>("StreamK emulating basic data-parallel GEMM", options);
     options.avail_sms       = -1;       // Reset loadbalancing width to unspecified SMs (i.e., the number of device SMs)
 
     options.split_k_factor++;     // Increment splitting factor for next evaluation
@@ -486,5 +488,5 @@ int main(int argc, const char **argv) {
     std::string("StreamK emulating Split-K GEMM with tile-splitting factor ") + std::to_string(options.split_k_factor),
     options);
 
-  return 0;
+  return (streamk_default.passed && streamk_dp.passed && streamk_splitk.passed) ? 0 : 1;
 }

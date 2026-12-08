@@ -178,7 +178,7 @@ HYTLASS_DEVICE
 int canonical_warp_idx_sync() { 
   #if defined(__HIP_DEVICE_COMPILE__)
     #ifdef __HIPCC__
-      return (threadIdx.x / NumThreadsPerWarp);
+      return __builtin_amdgcn_readfirstlane(threadIdx.x / NumThreadsPerWarp);
     #else
       return __shfl_sync((uint64_t)0xffffffff, threadIdx.x / NumThreadsPerWarp, 0);
     #endif

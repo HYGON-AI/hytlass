@@ -42,11 +42,10 @@
 #include "hytlass/util/host_tensor.h"
 #include "hytlass/util/tensor_view_io.h"
 #include "hytlass/util/distribution.h"
+#include "hytlass/util/reference/device/gemm.h"
 #include "hytlass/util/reference/host/tensor_fill.h"
-#include "hytlass/util/reference/host/tensor_copy.h"
 #include "hytlass/util/reference/host/tensor_compare.h"
 #include "hytlass/util/reference/host/tensor_norm.h"
-#include "hytlass/util/reference/host/gemm.h"
 #include "hytlass/util/reference/host/gemm_complex.h"
 #include "hytlass/gemm/device/ell_gemm.h"
 #include "testbed_utils.h"
@@ -161,7 +160,7 @@ struct TestbedEllBlockSparseGemm {
     tensor_B.resize(problem_size.kn());
     tensor_C.resize(problem_size.mn());
     tensor_D.resize(problem_size.mn());
-    reference_D.resize(problem_size.mn(), false);
+    reference_D.resize(problem_size.mn());
     tensor_A_uncompressed.resize(problem_size.mk());
     tensor_ell_idx.resize(hytlass::make_Coord(problem_size.m() / a_ell_blocksize, a_ell_num_columns / a_ell_blocksize));
 
@@ -191,8 +190,6 @@ struct TestbedEllBlockSparseGemm {
     tensor_B.host_view().at(origin) = typename Gemm::ElementB(1);
     tensor_C.host_view().at(origin) = typename Gemm::ElementC(1);
 
-    hytlass::reference::host::TensorCopy(reference_D.host_view(), tensor_C.host_view());
-
     tensor_A.sync_device();
     tensor_B.sync_device();
     tensor_C.sync_device();
@@ -200,7 +197,7 @@ struct TestbedEllBlockSparseGemm {
     tensor_ell_idx.sync_device();
   }
 
-  /// Compares computed reference with device reference and outputs to a file if incorrect
+  /// Compares the ELL block-sparse GEMM output with the dense GEMM reference.
   bool compare_reference(
     hytlass::gemm::GemmCoord problem_size,
     ElementCompute alpha,
@@ -238,17 +235,13 @@ struct TestbedEllBlockSparseGemm {
     return passed;
   }
 
-  /// Verifies the result is a GEMM
+  /// Expands A and runs a dense GEMM on the device to verify the ELL result.
   bool verify(
     hytlass::gemm::GemmCoord problem_size,
     int a_ell_num_columns,
     int a_ell_blocksize,
     ElementCompute alpha,
     ElementCompute beta) {
-
-    //
-    // Verify
-    //
 
     hytlass::uncompress_ell_block_sparse(
       tensor_A_uncompressed.host_ref(),
@@ -260,7 +253,9 @@ struct TestbedEllBlockSparseGemm {
       a_ell_blocksize
     );
 
-    hytlass::reference::host::Gemm<
+    tensor_A_uncompressed.sync_device();
+
+    hytlass::reference::device::Gemm<
       typename Gemm::ElementA, typename Gemm::LayoutA,
       typename Gemm::ElementB, typename Gemm::LayoutB,
       typename Gemm::ElementC, typename Gemm::LayoutC, ElementCompute,
@@ -269,14 +264,25 @@ struct TestbedEllBlockSparseGemm {
 
     reference_gemm(
       problem_size,
-      alpha, 
-      tensor_A_uncompressed.host_ref(), 
-      tensor_B.host_ref(), 
-      beta, 
-      reference_D.host_ref(), 
+      alpha,
+      tensor_A_uncompressed.device_ref(),
+      tensor_B.device_ref(),
+      beta,
+      tensor_C.device_ref(),
+      reference_D.device_ref(),
       ElementAccumulator(0)
     );
 
+    if (hipError_t status = hipGetLastError(); status != hipSuccess) {
+      ADD_FAILURE() << "ELL GEMM reference launch failed: " << hipGetErrorString(status);
+      return false;
+    }
+    if (hipError_t status = hipDeviceSynchronize(); status != hipSuccess) {
+      ADD_FAILURE() << "ELL GEMM reference execution failed: " << hipGetErrorString(status);
+      return false;
+    }
+
+    reference_D.sync_host();
     return compare_reference(problem_size, alpha, beta);
   }
 

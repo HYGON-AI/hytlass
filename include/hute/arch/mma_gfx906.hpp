@@ -31,6 +31,7 @@
 #pragma once
 
 #include <hute/config.hpp>
+#include <hute/arch/config.hpp>
 
 #include <hute/arch/mma.hpp>
 
@@ -47,10 +48,13 @@ struct GFX906_DP4A
   HUTE_HOST_DEVICE static void
   fma(int32_t& d, uint32_t const& a, uint32_t const& b, int32_t const& c)
   {
-    #if defined(__HIPCC__)
+    #if defined(HUTE_ARCH_DP4A_GFX906_ENABLED)
         asm volatile("v_dot4_i32_i8 %0, %1, %2, %3;"
                     : "=v"(d)
                     : "v"(a), "v"(b), "v"(c));
+    #else
+        HUTE_INVALID_CONTROL_PATH(
+            "Attempting to use GFX906 DP4A without HUTE_ARCH_DP4A_GFX906_ENABLED");
     #endif
   }
 };
@@ -71,10 +75,13 @@ struct GFX906_DP2A
   HUTE_HOST_DEVICE static void
   fma(float& d, uint32_t const& a, uint32_t const& b, float const& c)
   {
-#if defined(__HIPCC__)
+#if defined(HUTE_ARCH_DP2A_GFX906_ENABLED)
       asm volatile("v_dot2_f32_f16 %0,%1,%2,%3\n\t"
                 :"=v"(d)
                 :"v"(a),"v"(b),"v"(c));
+#else
+      HUTE_INVALID_CONTROL_PATH(
+          "Attempting to use GFX906 DP2A without HUTE_ARCH_DP2A_GFX906_ENABLED");
 #endif
   }
 };

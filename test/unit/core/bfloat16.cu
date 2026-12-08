@@ -131,6 +131,44 @@ TEST(bfloat16_t, device_conversion) {
   EXPECT_EQ(errors, 0);
 }
 
+TEST(bfloat16_t, device_packed_conversion_special_values) {
+  using T = hytlass::bfloat16_t;
+  using S = float;
+
+  uint32_t const input_bits[] = {
+    0x00000000u, 0x80000000u,
+    0x00000001u, 0x007fffffu,
+    0x00800000u, 0x3f800000u,
+    0x3f808000u, 0x3f818000u,
+    0x7f7fffffu, 0xff7fffffu,
+    0x7f800000u, 0xff800000u,
+    0x7fc00000u, 0x7f800001u,
+    0xffc01234u, 0xffffffffu,
+  };
+  int const N = int(sizeof(input_bits) / sizeof(input_bits[0]));
+
+  hytlass::HostTensor<T, hytlass::layout::RowMajor> destination({N, 1});
+  hytlass::HostTensor<S, hytlass::layout::RowMajor> source({N, 1});
+
+  for (int i = 0; i < N; ++i) {
+    source.at({i, 0}) = hytlass::platform::bit_cast<float>(input_bits[i]);
+    destination.at({i, 0}) = T::bitcast(0);
+  }
+
+  source.sync_device();
+  destination.sync_device();
+  convert_and_pack_bf16<<<dim3(1, 1), dim3(N / 2, 1)>>>(
+      destination.device_data(), source.device_data(), N);
+  ASSERT_EQ(hipGetLastError(), hipSuccess) << "Kernel launch error.";
+  destination.sync_host();
+
+  for (int i = 0; i < N; ++i) {
+    T const expected(source.at({i, 0}));
+    EXPECT_EQ(destination.at({i, 0}).raw(), expected.raw())
+        << "input bits 0x" << std::hex << input_bits[i];
+  }
+}
+
 
 /////////////////////////////////////////////////////////////////////////////////////////////////
 //

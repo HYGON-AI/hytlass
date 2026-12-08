@@ -30,12 +30,13 @@
  **************************************************************************************************/
 #pragma once
 
+#include "hytlass/arch/config.h"
 #include "hytlass/hytlass.h"
 
 // Native MMAC register ABI. The gfx938/gfx946 instructions retain the gfx928/gfx936
 // lane layout when LIT, LTS and integer saturation are all disabled. gfx946
 // replaces the removed FP32 K=8 instruction with two native FP32 K=4 operations.
-#if defined(__gfx928__) || defined(__gfx936__) || defined(__gfx938__) || defined(__gfx946__) || defined(__gfx92a__)
+#if defined(HYTLASS_ARCH_MMAC_GFX928_ENABLED)
 namespace hytlass::arch::detail {
 
 typedef float MmacFloat2 __attribute__((ext_vector_type(2)));
@@ -47,7 +48,7 @@ typedef int MmacInt4 __attribute__((ext_vector_type(4)));
 
 HYTLASS_DEVICE
 MmacFloat4 mmac_f32_16x16x8_f32(MmacFloat2 a, MmacFloat2 b, MmacFloat4 c) {
-#if defined(__gfx946__)
+#if defined(HYTLASS_TARGET_GFX946_ENABLED)
   // gfx946 ISA 3.14.2 removes V_MMAC_16X16X8_F32 but retains K=4 (opcode 964).
   // K=8 stores k=2*(lane/16)+{0,1} in each lane; K=4 stores k=lane/16.
   // Repack A/B into contiguous K halves, preserving the existing C/D layout

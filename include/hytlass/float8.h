@@ -36,16 +36,14 @@
 
 #pragma once
 
+#include "hytlass/arch/config.h"
+
 // TODO: Add support for DTK runtime's FP8 types
 #undef HIP_FP8_ENABLED 
 
 #ifdef __GNUC__
 // Ignore checks on reinterpret-casts that are being used for bitcasts.
 #pragma GCC diagnostic ignored "-Wstrict-aliasing"
-#endif
-
-#if (defined(__gfx938__) || defined(__gfx946__)) && __HIP_DEVICE_COMPILE__
-  #define HIP_FP8_CVT_ENABLE 1
 #endif
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
@@ -292,7 +290,7 @@ struct alignas(1) float8_base {
         return (s == 0x7f800000) || (s == 0xff800000);
     }
 
-#if defined(HIP_FP8_CVT_ENABLE)
+#if defined(HYTLASS_ARCH_FP8_CVT_GFX938_ENABLED)
     template<bool SAT = true>
     HYTLASS_DEVICE
     static uint8_t convert_float_to_fp8_device_impl(float const& flt) {
@@ -472,7 +470,7 @@ struct alignas(1) float8_base {
     template<bool SAT = true>
     HYTLASS_HOST_DEVICE
     static uint8_t convert_float_to_fp8(float const& flt) {
-#if defined(HIP_FP8_CVT_ENABLE)
+#if defined(HYTLASS_ARCH_FP8_CVT_GFX938_ENABLED)
       return convert_float_to_fp8_device_impl<SAT>(flt);
 #else
       return convert_to_fp8<float, SAT>(flt);
@@ -544,7 +542,7 @@ struct alignas(1) float8_base {
     /// Converts a fp8 value stored as a uint8_t to a float
     HYTLASS_HOST_DEVICE
     static float convert_fp8_to_float(uint8_t const& x) {
-#if defined(HIP_FP8_CVT_ENABLE)
+#if defined(HYTLASS_ARCH_FP8_CVT_GFX938_ENABLED)
       return convert_fp8_to_float_device_impl(x);
 #else
       return convert_from_fp8<float>(x);
@@ -592,7 +590,7 @@ struct alignas(1) float_e4m3_t : float8_base<FloatEncoding::E4M3> {
     template<bool SAT = true>
     HYTLASS_HOST_DEVICE
     static float_e4m3_t from_half(__half const& flt) {
-#if defined(HIP_FP8_CVT_ENABLE)
+#if defined(HYTLASS_ARCH_FP8_CVT_GFX938_ENABLED)
         return bitcast(Base::convert_float_to_fp8<SAT>(__half2float(flt)));
 #else
         return bitcast(Base::convert_to_fp8<__half, SAT>(flt));
@@ -602,7 +600,7 @@ struct alignas(1) float_e4m3_t : float8_base<FloatEncoding::E4M3> {
     // E4M3 -> half
     HYTLASS_HOST_DEVICE
     static __half to_half(float_e4m3_t const& x) {
-#if defined(HIP_FP8_CVT_ENABLE)
+#if defined(HYTLASS_ARCH_FP8_CVT_GFX938_ENABLED)
         return __float2half(Base::convert_fp8_to_float(x.storage));
 #else
         return Base::convert_from_fp8<__half>(x.storage);
@@ -779,7 +777,7 @@ struct alignas(1) float_e5m2_t : float8_base<FloatEncoding::E5M2> {
     template<bool SAT = true>
     HYTLASS_HOST_DEVICE
     static float_e5m2_t from_half(__half const& flt) {
-#if defined(HIP_FP8_CVT_ENABLE)
+#if defined(HYTLASS_ARCH_FP8_CVT_GFX938_ENABLED)
     return bitcast(Base::convert_float_to_fp8<SAT>(__half2float(flt)));
 #else
         uint16_t s;
@@ -1455,4 +1453,3 @@ hytlass::float_e5m2_t operator "" _fe5m2(unsigned long long int x) {
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////////
-

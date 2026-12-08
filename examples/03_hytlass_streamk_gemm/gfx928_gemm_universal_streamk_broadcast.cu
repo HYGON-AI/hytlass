@@ -650,17 +650,20 @@ int main(int argc, const char **argv) {
   // Evaluate HYTLASS kernels
   //
 
-  // Test default operation
+  // Optional results default to passing when the default cases are skipped.
+  Result basic_dp;
+  Result streamk_default;
+  Result streamk_dp;
   if (options.split_k_factor == 1) {
     // Compare basic data-parallel version versus StreamK version using default load-balancing heuristics
-    Result basic_dp         = run<DeviceGemmBasic>("Basic data-parallel GEMM", options);
-    Result streamk_default  = run<DeviceGemmStreamK>("StreamK GEMM with default load-balancing", options);
+    basic_dp        = run<DeviceGemmBasic>("Basic data-parallel GEMM", options);
+    streamk_default = run<DeviceGemmStreamK>("StreamK GEMM with default load-balancing", options);
 
     // printf("  Speedup vs Basic-DP: %.3f\n", (basic_dp.avg_runtime_ms / streamk_default.avg_runtime_ms));
 
     // // Show that StreamK can emulate basic data-parallel GEMM when we set the number of SMs to load-balance across = 1
     options.avail_sms       = 1;        // Set loadbalancing width to 1 SM (no load balancing)
-    Result streamk_dp       = run<DeviceGemmStreamK>("StreamK emulating basic data-parallel GEMM", options);
+    streamk_dp              = run<DeviceGemmStreamK>("StreamK emulating basic data-parallel GEMM", options);
     options.avail_sms       = -1;       // Reset loadbalancing width to unspecified SMs (i.e., the number of device SMs)
 
     // // printf("  Speedup vs Basic-DP: %.3f\n", (basic_dp.avg_runtime_ms / streamk_dp.avg_runtime_ms));
@@ -680,5 +683,6 @@ int main(int argc, const char **argv) {
 
   // printf("  Speedup vs Basic-SplitK: %.3f\n", (basic_splitk.avg_runtime_ms / streamk_splitk.avg_runtime_ms));
 
-  return 0;
+  return (basic_dp.passed && streamk_default.passed &&
+          streamk_dp.passed && streamk_splitk.passed) ? 0 : 1;
 }

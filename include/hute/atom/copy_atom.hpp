@@ -133,6 +133,19 @@ struct Copy_Atom<Copy_Traits<Args...>, CopyInternalType>
 // A tiling of copy atoms
 //
 
+namespace detail
+{
+
+template <class, class = void>
+constexpr bool has_partition_s_policy = false;
+
+template <class Traits>
+constexpr bool has_partition_s_policy<
+    Traits,
+    void_t<typename Traits::PartitionSPolicy>> = true;
+
+} // namespace detail
+
 template <class TiledCopy, class ThrIdx>
 struct ThrCopy;
 
@@ -352,8 +365,16 @@ struct ThrCopy
   partition_S(STensor&& stensor) const {
     //static_assert(sizeof(typename remove_cvref_t<STensor>::value_type) == sizeof(typename TiledCopy::ValType),
     //              "Expected ValType for tiling SrcTensor.");
-    auto thr_tensor = make_tensor(static_cast<STensor&&>(stensor).data(), TiledCopy::tidfrg_S(stensor.layout()));
-    return thr_tensor(thr_idx_, _, repeat<rank_v<STensor>>(_));
+    using Traits = typename TiledCopy::Traits;
+    if constexpr (detail::has_partition_s_policy<Traits>) {
+      using Policy = typename Traits::PartitionSPolicy;
+      return Policy::template apply<TiledCopy>(
+          thr_idx_, static_cast<STensor&&>(stensor));
+    }
+    else {
+      auto thr_tensor = make_tensor(static_cast<STensor&&>(stensor).data(), TiledCopy::tidfrg_S(stensor.layout()));
+      return thr_tensor(thr_idx_, _, repeat<rank_v<STensor>>(_));
+    }
   }
 
   template <class DTensor>
@@ -463,6 +484,77 @@ make_tiled_copy_C_atom(Copy_Atom<CArgs...> const& copy_atom,
   auto layout_tv = composition(left_inverse(tile2mma), layout_TV);
 
   return make_tiled_copy_impl(copy_atom, layout_tv, tiler);
+}
+
+namespace detail {
+
+// Builds an operand copy in (FrgV, RestK, RestMN) order. The copy spans
+// the thread's contiguous K run or one whole copy atom, whichever is
+// wider. The partition's Rest modes hold the remaining repetitions.
+template <class... CArgs, class OperandLayoutTV, class OperandTiler>
+HUTE_HOST_DEVICE
+auto
+make_tiled_copy_operand_atom(Copy_Atom<CArgs...> const& copy_atom,
+                             OperandLayoutTV     const& operand_TV,  // (thr,(FrgV,(RestMN,RestK))) -> (mn,k)
+                             OperandTiler        const& mma_tiler)
+{
+  // (FrgV,(RestMN,RestK)) -> val_idx, visited as (FrgV,RestK,RestMN)
+  auto frg     = make_layout(shape<1>(operand_TV));
+  auto k_major = make_layout(layout<0>(frg), layout<1,1>(frg), layout<1,0>(frg));
+  auto copy_V  = Int<Copy_Atom<CArgs...>::NumValSrc>{};
+  // A thread's values in that order -> (mn,k) offset. After coalescing, its
+  // leading mode is the run of values contiguous along K.
+  auto thr_K   = coalesce(composition(operand_TV(Int<0>{}, _), k_major));
+  constexpr int k_run = is_constant<decltype(size<0>(mma_tiler))::value,
+                                    decltype(stride<0>(thr_K))>::value
+                      ? decltype(size<0>(thr_K))::value : 1;
+  // A narrower atom repeats within the contiguous K run.
+  auto tiled_V = Int<(decltype(copy_V)::value > k_run ? decltype(copy_V)::value : k_run)>{};
+  HUTE_STATIC_ASSERT_V(tiled_V <= size(k_major) && size(k_major) % tiled_V == Int<0>{} &&
+                       tiled_V % copy_V == Int<0>{},
+                       "The copy atom must evenly divide the thread's operand values.");
+  // tiled value -> val_idx
+  auto atom_V  = composition(k_major, make_layout(tiled_V));
+  // (thr,tiled value) -> (mn,k)
+  auto layout_TV = operand_TV.compose(_, atom_V);
+
+  // Derive the tiler from the active values in the thread/value layout.
+  auto mma_zeros = repeat_like(mma_tiler, Int<0>{});
+  auto tiler = transform(make_seq<rank_v<OperandTiler>>{}, [&](auto i) {
+    return filter(composition(make_layout(mma_tiler, replace<i>(mma_zeros, Int<1>{})), layout_TV));
+  });
+  // tile_coord -> mma_coord
+  auto tile2mma = composition(make_layout(mma_tiler), tiler);
+  // (tid,vid) -> tile_coord
+  auto layout_tv = composition(left_inverse(tile2mma), layout_TV);
+
+  return make_tiled_copy_impl(copy_atom, layout_tv, tiler);
+}
+
+} // end namespace detail
+
+// Returns the smallest tiled copy that extends each thread's A fragment
+// along K.
+template <class... CArgs, class... MArgs>
+HUTE_HOST_DEVICE
+auto
+make_tiled_copy_A_atom(Copy_Atom<CArgs...> const& copy_atom,
+                       TiledMMA<MArgs...>  const& mma)
+{
+  return detail::make_tiled_copy_operand_atom(copy_atom, mma.get_layoutA_TV(),
+                                              make_shape(tile_size<0>(mma), tile_size<2>(mma)));
+}
+
+// Returns the smallest tiled copy that extends each thread's B fragment
+// along K.
+template <class... CArgs, class... MArgs>
+HUTE_HOST_DEVICE
+auto
+make_tiled_copy_B_atom(Copy_Atom<CArgs...> const& copy_atom,
+                       TiledMMA<MArgs...>  const& mma)
+{
+  return detail::make_tiled_copy_operand_atom(copy_atom, mma.get_layoutB_TV(),
+                                              make_shape(tile_size<1>(mma), tile_size<2>(mma)));
 }
 
 /** Produce a TiledCopy from logical thread and values layouts.
@@ -757,5 +849,6 @@ print_latex_copy(LayoutS const& S, ThrIDS const& TS,  // (m,n) -> (tid,vid)  and
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 #include <hute/atom/copy_traits_gfx928.hpp>
-
+#include <hute/atom/copy_traits_gfx936.hpp>
+#include <hute/atom/copy_traits_gfx938.hpp>
 ////////////////////////////////////////////////////////////////////////////////////////////////////

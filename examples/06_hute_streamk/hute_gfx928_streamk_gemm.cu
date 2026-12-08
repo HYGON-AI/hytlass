@@ -455,7 +455,7 @@ int run(Options &options) {
   std::cout << "Runtime: " << result.runtime_ms << " ms" << std::endl;
   std::cout << "GFLOPs: " << result.gflops << std::endl;
 
-  return 0;
+  return result.passed ? 0 : 1;
 }
 
 int main(int argc, const char **argv) {

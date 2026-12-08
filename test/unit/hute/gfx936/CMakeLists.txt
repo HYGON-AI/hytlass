@@ -1,5 +1,4 @@
-#################################################################################################
-# Copyright (c) 2023 - 2025 Hygon Information Technology Co., Ltd. All rights reserved.
+# Copyright (c) 2026 Hygon Information Technology Co., Ltd. All rights reserved.
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # Redistribution and use in source and binary forms, with or without
@@ -26,11 +25,8 @@
 # CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 # OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-#
-#################################################################################################
-module purge
-module load compiler/gcc/9.3.0
-module load compiler/dtk/23.10
-module load compiler/cmake/3.23.1
-module load anaconda3/5.2.0
-source /public/software/compiler/rocm/dtk-23.10/cuda/env.sh
+
+hytlass_test_unit_add_executable(
+  hytlass_test_unit_hute_gfx936
+  direct_to_lds.cu
+)
